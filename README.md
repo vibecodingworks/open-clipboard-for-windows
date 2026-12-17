@@ -6,9 +6,9 @@
   按 <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>V</kbd>，找回复制过的文字、图片和文件，直接粘贴到光标处。
 </p>
 <p align="center">
-  <a href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/download/windows-0.90.0-preview/Open-Clipboard-0.90.0-Windows-x64.msi"><strong>下载 MSI 安装包</strong></a> &nbsp;·&nbsp; <a href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/download/windows-0.90.0-preview/Open-Clipboard-0.90.0-Windows-x64.zip">免安装 ZIP</a> &nbsp;·&nbsp; <a href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/tag/windows-0.90.0-preview">更新与校验</a>
+  <a href="https://vibecodingworks.github.io/.github/?latest=open-clipboard-for-windows/windows-x64"><strong>下载 MSI 安装包</strong></a> &nbsp;·&nbsp; <a href="https://vibecodingworks.github.io/.github/?latest=open-clipboard-for-windows/windows-x64-zip">免安装 ZIP</a> &nbsp;·&nbsp; <a href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases">更新与校验</a>
   <br>
-  <sub>0.90.0 探索版　·　Windows 10 1809 及以上 x64　·　.NET Framework 4.8</sub>
+  <sub>最新探索版　·　Windows 10 1809 及以上 x64　·　.NET Framework 4.8</sub>
 </p>
 <p align="center">
   <a href="README.en.md">English</a> &nbsp;·&nbsp; <a href="Docs/Guide.md">使用指南</a> &nbsp;·&nbsp; <a href="Docs/Development.md">开发与验证</a> &nbsp;·&nbsp; <a href="https://github.com/vibecodingworks/open-clipboard">macOS 版</a>

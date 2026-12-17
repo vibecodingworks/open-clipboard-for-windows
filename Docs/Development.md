@@ -53,7 +53,7 @@
 
 ## 发布 Windows 探索版
 
-1. 更新 `App/OpenClipboard.csproj` 的三段版本号、两个首页的下载链接，以及 `Packaging/Notes/<版本>.md`。保留安装包的 UpgradeCode、用户数据目录和协议标识，以便覆盖升级。
+1. 更新 `App/OpenClipboard.csproj` 的三段版本号和 `Packaging/Notes/<版本>.md`。中英文首页的下载链接会自动匹配最新安装包，无需逐版修改。保留安装包的 UpgradeCode、用户数据目录和协议标识，以便覆盖升级。
 2. 将提交推到本仓库 `main`。确认工作区干净，在 Windows x64 上运行下列命令。检查发布前需要已登录且对本仓库有权限的 GitHub CLI。
 
    ```powershell
@@ -62,6 +62,6 @@
    ```
 
 3. 用 `dist` 中的 MSI 做一次覆盖升级，检查托盘、搜索和回贴。启动已安装的应用，再运行 `.\Packaging\VerifyInstalled.ps1 -Running`。对照[手册](Guide.md)验证 ZIP 也能独立运行。
-4. 运行 `.\Packaging\Release.ps1 -Publish` 发布。脚本只面向 `vibecodingworks/open-clipboard-for-windows`。默认模式会检查两个首页里的 MSI、ZIP 和发布说明链接是否和当前版本匹配，并验证本地文件与远端提交，不上传附件。显式发布时，脚本以 `windows-<版本>-preview` 创建预发布，不设为 Latest。上传后会核对四份附件的 SHA-256 和标签指向的提交。
+4. 运行 `.\Packaging\Release.ps1 -Publish` 发布。脚本只面向 `vibecodingworks/open-clipboard-for-windows`。默认模式会检查中英文首页是否都包含正确的 MSI、ZIP 动态下载链接和发布记录入口，并验证本地文件与远端提交，不上传附件。显式发布时，脚本以 `windows-<版本>-preview` 创建预发布，不设为 Latest。上传后会核对四份附件的 SHA-256 和标签指向的提交。
 
 旧版安装包和历史标签仍在[原项目](History.md)。单独维护 Windows 版本无需在原项目开分支、打标签或发布。

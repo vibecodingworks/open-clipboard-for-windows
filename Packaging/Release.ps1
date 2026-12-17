@@ -21,10 +21,9 @@ try {
     }
 
     $prefix = "dist/Open-Clipboard-$version-Windows-x64"
-    # Previews have no stable /latest redirect. Both landing pages must link
-    # directly to the assets and release tag we are about to publish.
-    $releases = "https://github.com/$repo/releases"
-    $artifact = Split-Path -Leaf $prefix
+    # Both READMEs resolve the latest Windows preview through the org download page.
+    $download = 'https://vibecodingworks.github.io/.github/?latest=open-clipboard-for-windows/windows-x64'
+    $requiredLinks = @($download, "${download}-zip", "https://github.com/$repo/releases")
     foreach ($readme in 'README.md', 'README.en.md') {
         $page = Get-Content -LiteralPath $readme -Raw -Encoding utf8
         # A URL in text (for example after an accidentally closed <a>) is
@@ -32,9 +31,9 @@ try {
         $links = @([regex]::Matches($page, '<a\s+[^>]*?\bhref="([^"]+)"[^>]*>') |
             ForEach-Object { $_.Groups[1].Value })
         if ($page -match '<a>\s*href\s*=') { throw "Fix the malformed anchor in $readme." }
-        foreach ($link in "tag/$tag", "download/$tag/$artifact.msi", "download/$tag/$artifact.zip") {
-            if ($links -cnotcontains "$releases/$link") {
-                throw "Update $readme before publishing. Missing link to $releases/$link"
+        foreach ($link in $requiredLinks) {
+            if ($links -cnotcontains $link) {
+                throw "Update $readme before publishing. Missing link to $link"
             }
         }
     }
