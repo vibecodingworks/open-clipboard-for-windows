@@ -6,12 +6,12 @@
   Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>V</kbd> to find text, pictures and files you copied and paste them at the cursor.
 </p>
 <p align="center">
-  <a href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/download/windows-0.89.0-preview/Open-Clipboard-0.89.0-Windows-x64.msi"><strong>Download the MSI installer</strong></a>　·　<a href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/download/windows-0.89.0-preview/Open-Clipboard-0.89.0-Windows-x64.zip">Standalone ZIP</a>　·　<a href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/tag/windows-0.89.0-preview">Release notes and SHA-256</a>
+  <a href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/download/windows-0.89.0-preview/Open-Clipboard-0.89.0-Windows-x64.msi"><strong>Download MSI</strong></a> &nbsp;·&nbsp; <a> href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/download/windows-0.89.0-preview/Open-Clipboard-0.89.0-Windows-x64.zip">ZIP archive</a> &nbsp;·&nbsp; <a> href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/tag/windows-0.89.0-preview">Notes &amp; checksums</a>
   <br>
   <sub>0.89.0 preview　·　Windows 10 version 1809 or later, x64　·　.NET Framework 4.8</sub>
 </p>
 <p align="center">
-  <a href="README.md">简体中文</a>　·　<a href="Docs/Guide.en.md">User guide</a>　·　<a href="Docs/History.md">Earlier versions</a>　·　<a href="https://github.com/vibecodingworks/open-clipboard">macOS app</a>
+  <a href="README.md">简体中文</a> &nbsp;·&nbsp; <a> href="Docs/Guide.en.md">User guide</a> &nbsp;·&nbsp; <a> href="Docs/History.md">Earlier versions</a> &nbsp;·&nbsp; <a> href="https://github.com/vibecodingworks/open-clipboard">macOS app</a>
 </p>
 
 <p align="center">
@@ -20,17 +20,17 @@
     <img src="Docs/tour-en.png" width="760" alt="Open history with Ctrl + Alt + V, search for Lakeside, move down to Lakeside sunset, preview with Space and confirm with Enter">
   </picture>
   <br>
-  <sub>Real Windows UI with sample clips　·　<a href="Docs/dark.png">Dark mode</a>　·　<a href="Docs/grid.png">Grid</a>　·　<a href="Docs/standalone.png">Main window</a>　·　<a href="Docs/inline-preview.png">Text and images</a></sub>
+  <sub><a href="Docs/tour-en.png">Watch demo</a> &nbsp;·&nbsp; <a> href="Docs/dark.png">Dark mode</a> &nbsp;·&nbsp; <a> href="Docs/grid.png">Grid</a> &nbsp;·&nbsp; <a> href="Docs/standalone.png">Main window</a> &nbsp;·&nbsp; <a> href="Docs/inline-preview.png">Text and images</a></sub>
 </p>
 
 ## Paste your first clip
 
-1. **Install and launch.** Run the MSI and open **Open Clipboard** from Start. If you prefer the ZIP, extract the entire archive to a new folder and run `OpenClipboard.exe`. The app and installer are unsigned.
+1. **Install and launch.** Run the MSI and open **Open Clipboard** from Start. If you prefer the ZIP, extract the entire archive to a new folder and run `OpenClipboard.exe`. The app and installer are unsigned. The release page includes SHA-256 checksums.
 2. **Copy two different sentences.** The app starts recording new copies when it launches. To keep the item that was already on the clipboard, use the system tray menu to save it.
 3. **Put the cursor where you want the first sentence.** Press **Ctrl + Alt + V** and type a few words from it. You can also search by source app or file name and move through results with **↑ / ↓**.
 4. **Check the destination in the footer.** Press **Enter** or double-click to paste. When you open history from Start or the tray, Enter just copies. If the destination changes or permissions block input, check the clipboard before using **Ctrl + V** manually.
 
-**Upgrading from an earlier release?** Save your edits, quit from the tray or Settings, then run the new MSI. The installer keeps your history, groups and preferences in place. You can skip uninstalling and exporting your database.
+**Upgrading from an earlier release?** Save your edits, quit from the tray or Settings, then run the new MSI. The installer keeps your history, groups and preferences in place.
 
 ## Use the keyboard
 

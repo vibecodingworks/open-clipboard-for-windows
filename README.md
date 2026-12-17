@@ -6,12 +6,12 @@
   按 <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>V</kbd>，找回复制过的文字、图片和文件，直接粘贴到光标处。
 </p>
 <p align="center">
-  <a href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/download/windows-0.89.0-preview/Open-Clipboard-0.89.0-Windows-x64.msi"><strong>下载 MSI 安装包</strong></a>　·　<a href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/download/windows-0.89.0-preview/Open-Clipboard-0.89.0-Windows-x64.zip">免安装 ZIP</a>　·　<a href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/tag/windows-0.89.0-preview">更新说明与 SHA-256</a>
+  <a href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/download/windows-0.89.0-preview/Open-Clipboard-0.89.0-Windows-x64.msi"><strong>下载 MSI 安装包</strong></a> &nbsp;·&nbsp; <a> href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/download/windows-0.89.0-preview/Open-Clipboard-0.89.0-Windows-x64.zip">免安装 ZIP</a> &nbsp;·&nbsp; <a> href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/tag/windows-0.89.0-preview">更新与校验</a>
   <br>
   <sub>0.89.0 探索版　·　Windows 10 1809 及以上 x64　·　.NET Framework 4.8</sub>
 </p>
 <p align="center">
-  <a href="README.en.md">English</a>　·　<a href="Docs/Guide.md">使用指南</a>　·　<a href="Docs/Development.md">开发与验证</a>　·　<a href="https://github.com/vibecodingworks/open-clipboard">macOS 版</a>
+  <a href="README.en.md">English</a> &nbsp;·&nbsp; <a> href="Docs/Guide.md">使用指南</a> &nbsp;·&nbsp; <a> href="Docs/Development.md">开发与验证</a> &nbsp;·&nbsp; <a> href="https://github.com/vibecodingworks/open-clipboard">macOS 版</a>
 </p>
 
 <p align="center">
@@ -20,13 +20,13 @@
     <img src="Docs/tour.png" width="760" alt="按 Ctrl + Alt + V 呼出历史，搜索「湖畔」，按向下键选中「湖畔日落」，空格预览，回车取用">
   </picture>
   <br>
-  <sub>实机界面，使用示例数据　·　<a href="Docs/dark.png">深色模式</a>　·　<a href="Docs/grid.png">图片网格</a>　·　<a href="Docs/standalone.png">独立窗口</a>　·　<a href="Docs/inline-preview.png">图文预览</a></sub>
+  <sub><a href="Docs/tour.png">示例动画</a> &nbsp;·&nbsp; <a> href="Docs/dark.png">深色模式</a> &nbsp;·&nbsp; <a> href="Docs/grid.png">图片网格</a> &nbsp;·&nbsp; <a> href="Docs/standalone.png">独立窗口</a> &nbsp;·&nbsp; <a> href="Docs/inline-preview.png">图文预览</a></sub>
 </p>
 
 ## 第一次粘贴
 
-1. **安装并打开。** 运行 MSI，从开始菜单打开 **Open Clipboard**。使用 ZIP 时，请将整个压缩包解压到新文件夹，再运行 `OpenClipboard.exe`。程序和安装包暂未签名。
-2. **试着连续复制两段文字。** 应用从启动后新复制的内容开始记录。想保留启动前的那一条，可以右键托盘图标，选择「保存当前剪贴板」。
+1. **安装并打开。** 运行 MSI，从开始菜单打开 **Open Clipboard**。使用 ZIP 时，请将整个压缩包解压到新文件夹，再运行 `OpenClipboard.exe`。程序和安装包暂未签名，可在发布页核对 SHA-256。
+2. **试着连续复制两段文字。** 应用只记录启动后复制的内容。想保留启动前的那一条，可以右键托盘图标，选择「保存当前剪贴板」。
 3. **回到要输入的地方。** 按 **Ctrl + Alt + V**，输入第一段里的几个字。也可以搜来源应用、文件名，或用 **↑ / ↓** 选一条记录。
 4. **看一眼底栏的粘贴目标。** 按 **Enter** 或双击，把第一段粘贴回来。用托盘或开始菜单直接打开时，回车只会复制。目标改变或权限不足时，检查剪贴板内容后可用 **Ctrl + V** 手动粘贴。
 
