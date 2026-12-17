@@ -43,6 +43,11 @@ internal static partial class Program
             Source = new Uri("/OpenClipboard;component/UI/HistoryList.xaml", UriKind.Relative)
         });
         Theme.Apply("Light");
+        if (options.Contains("--tour"))
+        {
+            CheckReadmeTour(path, worker);
+            return;
+        }
         if (options.Contains("--keyboard"))
         {
             using var sandbox = History.Demo(Examples.Create(DateTime.Now));
