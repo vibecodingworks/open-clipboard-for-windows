@@ -1,6 +1,6 @@
 # 从 Mac 换到 Windows
 
-以下操作以 Windows 0.88.0 的默认设置为准，对照 [Mac 主线 6a8045e](https://github.com/vibecodingworks/open-clipboard/tree/6a8045e) 和 [Mac 稳定版 v0.19.66](https://github.com/vibecodingworks/open-clipboard/releases/tag/v0.19.66)。Windows 在 `dev-windows` 的 `Windows/` 目录独立开发，使用单独的 Windows 预发布标签。下载方式见[安装与使用](../README.md)。
+以下操作以 Windows 0.89.0 的默认设置为准，对照 [Mac 主线 6a8045e](https://github.com/vibecodingworks/open-clipboard/tree/6a8045e) 和 [Mac 稳定版 v0.19.66](https://github.com/vibecodingworks/open-clipboard/releases/tag/v0.19.66)。Windows 版本在本仓库的 `main` 分支独立维护。下载方式见[安装与使用](../README.md)。
 
 ## 最快试一遍
 
@@ -37,7 +37,7 @@
 - 通过剪贴板桥接工具传递内容时，可识别 `public.utf8-plain-text`、`public.utf16-plain-text`、`public.html`、`public.rtf` 等格式。有 Windows Unicode 正文时优先使用它。显式提供的正文为空或损坏时，不从备用 HTML 推断内容。
 - Windows 使用系统托盘、资源管理器、Windows 共享面板、Win32 剪贴板和 OLE 拖放。自动粘贴会核对目标和焦点。高权限窗口、切换目标或原窗口不再可用时，请先核对剪贴板再手动粘贴。
 - 常见 HTML、RTF、内嵌 PNG 和 JPEG 支持预览与编辑。图文编辑后会按 Windows 能表达的样式重新生成。原生 RTFD 包、HEIC 单一格式和特殊色域没有完整对应。应用对格式的支持不同，接收端可能只取纯文本。
-- 在 Windows 上，网页预览按需使用 WebView2。初始设置下不自动联网获取链接标题。快捷键、文字编辑、长文、分组和归档的具体限制见[完整说明](../README.md)。
+- 在 Windows 上，网页预览按需使用 WebView2。初始设置下不自动联网获取链接标题。快捷键、文字编辑、长文、分组和归档的具体限制见[完整说明](Guide.md)。
 
 ## 验证范围
 
