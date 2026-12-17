@@ -1,6 +1,6 @@
 # 从 Mac 换到 Windows
 
-以下操作以 Windows 0.89.0 的默认设置为准，对照 [Mac 主线 6a8045e](https://github.com/vibecodingworks/open-clipboard/tree/6a8045e) 和 [Mac 稳定版 v0.19.66](https://github.com/vibecodingworks/open-clipboard/releases/tag/v0.19.66)。Windows 版本在本仓库的 `main` 分支独立维护。下载方式见[安装与使用](../README.md)。
+以下操作以 Windows 0.90.0 的默认设置为准，对照 [Mac 主线 6a8045e](https://github.com/vibecodingworks/open-clipboard/tree/6a8045e) 和 [Mac 稳定版 v0.19.66](https://github.com/vibecodingworks/open-clipboard/releases/tag/v0.19.66)。Windows 版本在本仓库的 `main` 分支独立维护。下载方式见[安装与使用](../README.md)。
 
 ## 最快试一遍
 
@@ -17,9 +17,10 @@
 | --- | --- | --- |
 | ⇧⌘V 呼出历史 | Ctrl + Alt + V | 看底栏确认当前目标。固定浮窗后可连续复用。 |
 | ⌘1–9、⌘0 | Alt + 1–9、Alt + 0 | 按住 Alt 查看可见条目的编号。数字键和小键盘都可用。 |
-| 空格快速预览 | 空格、↑ / ↓、← / → | 上下切换记录，左右切换文件、图片、PDF 页面或长文分段。按 Esc 返回。 |
+| 空格快速预览 | 空格、↑ / ↓、← / → | 上下切换记录，左右切换文件、图片、PDF 页面或长文分段。按 Esc 回到原尺寸，双击预览边缘或按 Ctrl + 0 重置。 |
 | ⌘F、⌘G、⇧⌘G | Ctrl + F、Ctrl + G、Ctrl + Shift + G | 按 Ctrl + F 聚焦搜索，进入预览后用 Ctrl + G 跳到下一处，加 Shift 返回上一处。输入 `cafe42` 也能找到 `Café４２`。 |
 | ⇧⌘[ 和 ⇧⌘] 切组 | Ctrl + Shift + Tab 和 Ctrl + Tab | 默认也支持 Ctrl + Shift + [ 或 ]。切组保留手动输入的搜索词。 |
+| 拖出多条记录 | 选中后拖入编辑器 | 文字、独立图片和正文插图按显示顺序组成一份图文。文件路径或 PDF 与文字请分开拖。 |
 | 加入普通分组、置顶 | Ctrl + M、Ctrl + P | [分组查找](group-picker.png)可查看多选归属。普通分组、置顶支持拖动排序。拖动标签或侧栏分组时看[插入线](group-insertion.png)，停在边缘可连续滚动。 |
 | ⌘T、⌘N、⌘E | Ctrl + T、Ctrl + N、Ctrl + E | 改标题、新建文本、编辑文字或[标记图片](markup.png)。Ctrl + S 保存。 |
 | ⌘O 打开项目 | Ctrl + O | 多网址和多文件可以挑选。Ctrl + Shift + O 在资源管理器定位原文件。 |
