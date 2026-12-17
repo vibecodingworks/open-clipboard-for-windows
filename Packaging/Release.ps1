@@ -27,9 +27,14 @@ try {
     $artifact = Split-Path -Leaf $prefix
     foreach ($readme in 'README.md', 'README.en.md') {
         $page = Get-Content -LiteralPath $readme -Raw -Encoding utf8
+        # A URL in text (for example after an accidentally closed <a>) is
+        # not a download link. Check the actual anchors in the README header.
+        $links = @([regex]::Matches($page, '<a\s+[^>]*?\bhref="([^"]+)"[^>]*>') |
+            ForEach-Object { $_.Groups[1].Value })
+        if ($page -match '<a>\s*href\s*=') { throw "Fix the malformed anchor in $readme." }
         foreach ($link in "tag/$tag", "download/$tag/$artifact.msi", "download/$tag/$artifact.zip") {
-            if (-not $page.Contains("$releases/$link")) {
-                throw "Update $readme before publishing. Missing $releases/$link"
+            if ($links -cnotcontains "$releases/$link") {
+                throw "Update $readme before publishing. Missing link to $releases/$link"
             }
         }
     }
