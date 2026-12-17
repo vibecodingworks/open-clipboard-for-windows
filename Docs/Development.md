@@ -59,6 +59,6 @@
    ```
 
 3. 用 `dist` 中的 MSI 做一次覆盖升级，检查托盘、搜索和回贴。启动已安装的应用，再运行 `.\Packaging\VerifyInstalled.ps1 -Running`。对照[手册](Guide.md)验证 ZIP 也能独立运行。
-4. 运行 `.\Packaging\Release.ps1 -Publish` 发布。脚本只面向 `vibecodingworks/open-clipboard-for-windows`。默认模式只做校验。显式发布时，脚本以 `windows-<版本>-preview` 创建预发布，不设为 Latest。上传后会核对四份附件的 SHA-256 和标签指向的提交。
+4. 运行 `.\Packaging\Release.ps1 -Publish` 发布。脚本只面向 `vibecodingworks/open-clipboard-for-windows`。默认模式会检查两个首页里的 MSI、ZIP 和发布说明链接是否和当前版本匹配，并验证本地文件与远端提交，不上传附件。显式发布时，脚本以 `windows-<版本>-preview` 创建预发布，不设为 Latest。上传后会核对四份附件的 SHA-256 和标签指向的提交。
 
 旧版安装包和历史标签仍在[原项目](History.md)。单独维护 Windows 版本无需在原项目开分支、打标签或发布。

@@ -21,6 +21,18 @@ try {
     }
 
     $prefix = "dist/Open-Clipboard-$version-Windows-x64"
+    # Previews have no stable /latest redirect. Both landing pages must link
+    # directly to the assets and release tag we are about to publish.
+    $releases = "https://github.com/$repo/releases"
+    $artifact = Split-Path -Leaf $prefix
+    foreach ($readme in 'README.md', 'README.en.md') {
+        $page = Get-Content -LiteralPath $readme -Raw -Encoding utf8
+        foreach ($link in "tag/$tag", "download/$tag/$artifact.msi", "download/$tag/$artifact.zip") {
+            if (-not $page.Contains("$releases/$link")) {
+                throw "Update $readme before publishing. Missing $releases/$link"
+            }
+        }
+    }
     . (Join-Path $PSScriptRoot 'Layout.ps1')
     Test-OpenClipboardPayload -Files @(Get-OpenClipboardPayload) -Zip "$prefix.zip" -Directory 'dist'
     $assets = @("$prefix.msi", "$prefix.msi.sha256", "$prefix.zip", "$prefix.zip.sha256")
