@@ -357,7 +357,8 @@ internal static partial class Program
             notes.All(n => n.Changes.Length > 0), "bundle current Windows release notes");
         Check(notes.Select(n => n.Number).SequenceEqual(notes.Select(n => n.Number).Distinct().OrderByDescending(v => v)),
             "numeric Windows release order");
-        Check(ReleaseNotes.PublicUrl.EndsWith("/windows-" + ReleaseNotes.Current + "-preview") &&
+        Check(ReleaseNotes.PublicUrl == "https://github.com/vibecodingworks/open-clipboard-for-windows/releases/tag/windows-" +
+            ReleaseNotes.Current + "-preview" &&
             notes.SelectMany(n => n.Changes).All(s => !s.Contains("](")), "explicit Windows-only release link and offline text");
     }
 

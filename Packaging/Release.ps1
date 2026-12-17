@@ -5,15 +5,19 @@ param([switch]$Publish)
 $ErrorActionPreference = 'Stop'
 Push-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 try {
-    $repo = 'vibecodingworks/open-clipboard'
+    $repo = 'vibecodingworks/open-clipboard-for-windows'
     $version = ([xml](Get-Content -Raw 'App/OpenClipboard.csproj')).Project.PropertyGroup.Version
     if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Expected a Windows version like 0.1.2.' }
     $tag = "windows-$version-preview"
     $notes = "Packaging/Notes/$version.md"
     if (-not (Test-Path -LiteralPath $notes -PathType Leaf)) { throw "Missing $notes" }
+    $origin = git remote get-url origin
+    if ($LASTEXITCODE -or ($origin -replace '\.git$', '') -notin @(
+        "https://github.com/$repo", "git@github.com:$repo", "ssh://git@github.com/$repo"
+    )) { throw "Set origin to the Windows repository $repo before releasing." }
     $head = git rev-parse HEAD
-    if ($LASTEXITCODE -or (git branch --show-current) -ne 'dev-windows' -or (git status --porcelain)) {
-        throw 'Release from a clean dev-windows checkout.'
+    if ($LASTEXITCODE -or (git branch --show-current) -ne 'main' -or (git status --porcelain)) {
+        throw 'Release from a clean main checkout.'
     }
 
     $prefix = "dist/Open-Clipboard-$version-Windows-x64"
@@ -26,27 +30,23 @@ try {
     }
     $exe = Get-Item -LiteralPath 'dist/OpenClipboard.exe'
     if ($exe.VersionInfo.ProductVersion -ne "$version+$head") { throw 'Rebuild the installer from this commit.' }
-    $remote = gh api "repos/$repo/git/ref/heads/dev-windows" --jq '.object.sha'
-    if ($LASTEXITCODE -or $remote -ne $head) { throw 'Push dev-windows before publishing.' }
+    $remote = gh api "repos/$repo/git/ref/heads/main" --jq '.object.sha'
+    if ($LASTEXITCODE -or $remote -ne $head) { throw 'Push main before publishing.' }
     Write-Host "Verified $tag at $head."
     if (-not $Publish) { return }
 
-    # The independent tag namespace and explicit flags keep macOS Latest intact.
-    $latest = gh api "repos/$repo/releases/latest" --jq .tag_name
-    if ($LASTEXITCODE) { throw 'Could not read the stable release.' }
-    gh release create $tag --repo $repo --target $head --prerelease --latest=false --title "Open Clipboard $version · Windows 探索版" --notes-file $notes @assets
+    # This repository may only have previews. No existing stable release is required.
+    gh release create $tag --repo $repo --target $head --prerelease --latest=false --title "Open Clipboard for Windows $version · 探索版" --notes-file $notes @assets
     if ($LASTEXITCODE) { throw 'Publishing failed. Inspect the draft and tag before retrying.' }
 
     $release = gh release view $tag --repo $repo --json isDraft,isPrerelease,assets,url | ConvertFrom-Json
     if ($LASTEXITCODE -or $release.isDraft -or -not $release.isPrerelease) { throw 'Unexpected release state.' }
+    if ($release.assets.Count -ne $assets.Count) { throw 'Unexpected release asset count.' }
     foreach ($file in $assets) {
         $name = Split-Path -Leaf $file
         $uploaded = $release.assets | Where-Object name -eq $name
         $digest = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
         if ($uploaded.digest -ne "sha256:$digest") { throw "Uploaded asset mismatch for $name" }
-    }
-    if ((gh api "repos/$repo/releases/latest" --jq .tag_name) -ne $latest) {
-        throw 'Latest changed. Check whether a stable release was published concurrently.'
     }
     git fetch --no-tags origin "refs/tags/${tag}:refs/tags/$tag"
     if ($LASTEXITCODE -or (git rev-parse $tag) -ne $head) { throw 'Unexpected remote tag target.' }

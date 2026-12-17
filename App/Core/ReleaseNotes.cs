@@ -16,7 +16,8 @@ internal sealed class ReleaseNotes(Version number, string[] changes)
     private static readonly Lazy<ReleaseNotes[]> catalog = new(Read);
     internal static IReadOnlyList<ReleaseNotes> All => catalog.Value;
     internal static readonly string Current = typeof(ReleaseNotes).Assembly.GetName().Version.ToString(3);
-    internal static string PublicUrl => "https://github.com/vibecodingworks/open-clipboard/releases/tag/windows-" + Current + "-preview";
+    internal const string Repository = "https://github.com/vibecodingworks/open-clipboard-for-windows";
+    internal static string PublicUrl => Repository + "/releases/tag/windows-" + Current + "-preview";
     internal Version Number { get; } = number;
     internal string[] Changes { get; } = changes;
 
