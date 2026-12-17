@@ -27,20 +27,22 @@ internal static partial class Program
         byte[] png = Pixels();
         var image = history.Add(new Entry(Clip.FromImage(png, "paint"), png));
         var pdf = history.Add(Entry.FromPdf(SamplePdf(), "reader", PdfData.Apple));
+        var last = history.Add(Text("完 · OC-WIN-621"));
+        using var worker = new SerialWorker();
         Marshal.ThrowExceptionForHR(OleInitialize(IntPtr.Zero));
         try
         {
-            foreach (var item in new[] { rich, file, image, pdf })
+            Clip[][] batches = [[rich], [file], [image], [pdf], [rich, image, last]];
+            foreach (var batch in batches)
             {
-                var content = DragData.Prepare(history, [item], false, () => true,
-                    (clip, part, page) => DragData.ReadAttachment(history, clip, part, page));
-                using var provider = item.HasFormatting ? DragData.PendingText(
-                    System.Threading.Tasks.Task.Run(() => { Thread.Sleep(25); return content; }), () => true) : content;
+                string kind = batch.Length == 1 ? batch[0].Kind.ToString() : "Illustrated";
+                using var provider = DragData.Start(worker, history, batch, false, () => true,
+                    (clip, part, page) => worker.Run(() => DragData.ReadAttachment(history, clip, part, page)).GetAwaiter().GetResult());
                 Marshal.ThrowExceptionForHR(OleSetClipboard(provider));
                 try
                 {
                     using var peer = Process.Start(new ProcessStartInfo(process.MainModule.FileName,
-                        $"--drag-peer {stationId:N} {item.Kind}") { UseShellExecute = false, CreateNoWindow = true,
+                        $"--drag-peer {stationId:N} {kind}") { UseShellExecute = false, CreateNoWindow = true,
                             RedirectStandardOutput = true, RedirectStandardError = true });
                     var output = peer.StandardOutput.ReadToEndAsync();
                     var errors = peer.StandardError.ReadToEndAsync();
@@ -58,7 +60,7 @@ internal static partial class Program
                     Console.Write(output.GetAwaiter().GetResult());
                     Console.Error.Write(errors.GetAwaiter().GetResult());
                     Check(peer.ExitCode == 0 && provider.Delivered && !provider.Invalidated,
-                        "second process consumed " + item.Kind + " through OLE");
+                        "second process consumed " + kind + " through OLE");
                 }
                 finally { Marshal.ThrowExceptionForHR(OleSetClipboard(null)); }
             }
@@ -103,6 +105,17 @@ internal static partial class Program
             var wrapped = SystemClipboard.ImportDrop(wpf, "test", new Preferences());
             if (kind == "Text")
                 Check(input.Text == PeerNote && wrapped.Text == PeerNote && input.Html != null && wrapped.Html != null, "rich text");
+            else if (kind == "Illustrated")
+            {
+                foreach (var data in new[] { input, wrapped })
+                {
+                    var content = StyledText.ReadInline(data.Filter(new()).Entries.Single());
+                    Check(data.Html != null && data.Rtf != null && data.Text == PeerNote + "\r\n[图片 2 × 1]\r\n完 · OC-WIN-621" &&
+                        content.Count == 1 && content.Images[0].Png.SequenceEqual(Pixels()) &&
+                        content.Value.Pieces.Any(p => p.Style.Bold && p.Text.Contains("OC-WIN-621-Drop")),
+                        "cross-process ordered text and image document via OLE and WPF");
+                }
+            }
             else if (kind == "Files")
                 Check(input.Paths.SequenceEqual(new[] { @"C:\测试.txt", @"C:\more.txt" }) && input.Paths.SequenceEqual(wrapped.Paths), "file order");
             else

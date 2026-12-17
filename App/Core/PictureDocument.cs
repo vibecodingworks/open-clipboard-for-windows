@@ -22,16 +22,24 @@ internal sealed class PictureDocument(string text, byte[] html, byte[] rtf)
         rows.Any(c => c.Kind == Kind.Image) &&
         rows.All(c => c.Kind == Kind.Image || c.Editable);
 
+    // Reject an oversized selection using metadata alone. Embedded figures are
+    // counted again by InlineBatch as their attachments become available.
+    internal static string? LimitError(Clip[] rows)
+    {
+        var images = rows.Where(c => c.Kind == Kind.Image).ToArray();
+        if (images.Sum(c => (long)c.ImageCount) > MaxImages || images.Sum(c => (long)c.PngBytes) > MaxBytes ||
+            images.Sum(c => (long)c.Width * c.Height) > MaxPixels)
+            return Words.EmbeddedImageLimit;
+        if (rows.Length * 2L + rows.Sum(c => c.Editable ? (long)c.Text.Length : 0) > Clip.MaxText + 2)
+            return Words.EmbeddedTextLimit;
+        return null;
+    }
+
     internal static PictureDocument Create(Clip[] rows, Func<Clip, Entry> load, CancellationToken token, bool plain = false)
     {
         token.ThrowIfCancellationRequested();
         if (!Supports(rows)) throw new InvalidOperationException(Words.IllustratedOnly);
-        var images = rows.Where(c => c.Kind == Kind.Image).ToArray();
-        if (images.Sum(c => c.ImageCount) > MaxImages || images.Sum(c => (long)c.PngBytes) > MaxBytes ||
-            images.Sum(c => (long)c.Width * c.Height) > MaxPixels)
-            throw new InvalidOperationException(Words.EmbeddedImageLimit);
-        if (rows.Length * 2L + rows.Sum(c => c.Editable ? (long)c.Text.Length : 0) > Clip.MaxText + 2)
-            throw new InvalidOperationException(Words.EmbeddedTextLimit);
+        if (LimitError(rows) is { } error) throw new InvalidOperationException(error);
 
         var batch = new InlineBatch();
         foreach (var clip in rows)

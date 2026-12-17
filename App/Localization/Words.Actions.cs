@@ -156,8 +156,8 @@ public static partial class Words
     public static string LoadingClip => IsChinese ? "正在加载条目…" : "Loading clip…";
     public static string LoadingHistory => IsChinese ? "正在加载历史…" : "Loading history…";
     public static string LocalDrag => IsChinese
-        ? "此选区仅支持面板内拖动。可分批拖出同类记录。"
-        : "Drag this selection within the panel. To drag out, select clips of the same type.";
+        ? "此选区只能在面板内拖动。请分批拖出或将文件、PDF 和文字分开。"
+        : "Drag within the panel, or drag out smaller batches. Separate files, PDFs and text.";
     public static string LoginOff => IsChinese ? "已关闭登录启动" : "Startup disabled";
     public static string LoginOn => IsChinese ? "已添加登录启动项" : "Startup enabled";
     public static string MissingClip => IsChinese ? "没有找到这条记录" : "Clip not found";

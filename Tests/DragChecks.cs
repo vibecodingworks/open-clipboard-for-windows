@@ -50,7 +50,7 @@ internal static partial class Program
         Check(incoming.Text == "OC-634\r\n标题" && incoming.Rtf != null &&
             StyledText.Read(incoming.Filter(new()).Entries.Single()).Pieces.Last().Style.Italic, "merged rich drag includes styled text");
         var ready = new TaskCompletionSource<DragData>(TaskCreationOptions.RunContinuationsAsynchronously);
-        using (var early = DragData.PendingText(ready.Task, () => current))
+        using (var early = DragData.Pending(ready.Task, () => current))
         {
             var dragSource = new NativeDrag.Source(() => !early.Invalidated && current, value => allowed = value);
             Check(!ready.Task.IsCompleted && dragSource.QueryContinueDrag(false, 1) == 0 &&
@@ -65,20 +65,20 @@ internal static partial class Program
         var unicodeRequest = new FORMATETC { cfFormat = 13, dwAspect = DVASPECT.DVASPECT_CONTENT,
             lindex = -1, tymed = TYMED.TYMED_HGLOBAL };
         var stalled = new TaskCompletionSource<DragData>(TaskCreationOptions.RunContinuationsAsynchronously);
-        using (var timedOut = DragData.PendingText(stalled.Task, () => current, 1))
+        using (var timedOut = DragData.Pending(stalled.Task, () => current, 1))
         {
             Check(timedOut.QueryGetData(ref unicodeRequest) != 0 && timedOut.Invalidated, "do not hang OLE on a stalled read");
             stalled.SetResult(Payload([second]));
             Fails<COMException>(() => timedOut.GetData(ref unicodeRequest, out _), "timeout never accepts late results");
         }
-        using (var broken = DragData.PendingText(Task.FromException<DragData>(new IOException()), () => true))
+        using (var broken = DragData.Pending(Task.FromException<DragData>(new IOException()), () => true))
             Check(broken.QueryGetData(ref unicodeRequest) != 0 && broken.Invalidated &&
                 !SystemClipboard.CanImportDrop(broken), "failed rich preparation never advertises a subset");
         int calls = 0;
-        using (var stale = DragData.PendingText(Task.FromResult(Payload([second])), () => ++calls == 1))
+        using (var stale = DragData.Pending(Task.FromResult(Payload([second])), () => ++calls == 1))
             Check(stale.QueryGetData(ref unicodeRequest) != 0 && stale.Invalidated && calls == 2, "check selection again after waiting");
         var cancelled = new TaskCompletionSource<DragData>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var abandoned = DragData.PendingText(cancelled.Task, () => current);
+        var abandoned = DragData.Pending(cancelled.Task, () => current);
         abandoned.Dispose();
         cancelled.SetException(new IOException());
         Check(abandoned.QueryGetData(ref unicodeRequest) != 0 && !abandoned.Delivered, "abandoned request cannot serve a later drop");
@@ -115,6 +115,48 @@ internal static partial class Program
         Check(SystemClipboard.CanImportDrop(initial), "native image drag starts without decoding");
         Fails<InvalidOperationException>(() => DragData.FromSnapshot([second], false, () => true, NoImageRead),
             "missing rich attachment can't silently lose style");
+        Clip[] illustrated = [photo, second, first];
+        Check(DragData.Supports(illustrated) && DragData.Supports([second, photo]) &&
+            !DragData.Supports([large, photo]) && !DragData.Supports([photo, second, file]),
+            "only complete, bounded text and image selections can leave the app");
+        Fails<InvalidOperationException>(() => DragData.FromSnapshot(illustrated, false, () => true, NoImageRead),
+            "no first-picture fallback for a document");
+        using (var pictures = Payload(illustrated))
+        {
+            var received = SystemClipboard.ImportDrop(pictures, "target", new());
+            var formatted = StyledText.ReadInline(received.Filter(new()).Entries.Single());
+            Check(received.Text!.EndsWith("\r\n标题\r\nOC-634", StringComparison.Ordinal) &&
+                received.Html != null && received.Rtf != null && formatted.Count == 1 &&
+                formatted.Value.Pieces.Any(p => p.Style.Italic && p.Text.Contains("标题")),
+                "image-first drag preserves text order, styles and both document formats");
+            var fileOffer = Request("FileGroupDescriptorW", -1);
+            var raster = Request("PNG", -1);
+            Check(pictures.QueryGetData(ref fileOffer) != 0 && pictures.QueryGetData(ref raster) != 0 && reads == 0,
+                "a document never advertises only its first image or a partial file list");
+        }
+        var rendering = new TaskCompletionSource<DragData>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using (var delayed = DragData.Pending(rendering.Task, () => true, 1, illustrated: true))
+        {
+            var html = Request("HTML Format", -1);
+            var incomingFormats = new FORMATETC[5];
+            var count = new int[1];
+            delayed.EnumFormatEtc(DATADIR.DATADIR_GET).Next(incomingFormats.Length, incomingFormats, count);
+            Check(count[0] == 4 && delayed.QueryGetData(ref html) == 0 && delayed.QueryGetData(ref unicodeRequest) == 0 &&
+                !delayed.Invalidated && !delayed.Delivered, "query known document formats without blocking on image preparation");
+            rendering.SetResult(Payload(illustrated));
+            Check(SystemClipboard.ImportDrop(delayed, "target", new()).Text!.EndsWith(first.Text, StringComparison.Ordinal),
+                "format requests wait for the complete document");
+        }
+        var delayedFailure = new TaskCompletionSource<DragData>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using (var unreadable = DragData.Pending(delayedFailure.Task, () => true, 1, illustrated: true))
+        {
+            Fails<COMException>(() => unreadable.GetData(ref unicodeRequest, out _), "timeout cannot deliver part of a document");
+            delayedFailure.SetResult(Payload(illustrated));
+            Check(unreadable.Invalidated && !unreadable.Delivered && unreadable.QueryGetData(ref unicodeRequest) != 0,
+                "late data cannot resurrect an expired image selection");
+        }
+        Fails<OperationCanceledException>(() => DragData.Prepare(history, illustrated, false, () => true,
+            NoImageRead, new System.Threading.CancellationToken(true)), "cancel queued mixed drag before reading history");
         using var paths = Payload([more, file]);
         Check(SystemClipboard.ImportDrop(paths, "test", new Preferences()).Paths.SequenceEqual(new[] { @"C:\b.txt", @"C:\a.txt", @"D:\图.png" }),
             "flatten grouped file drag without accessing files");

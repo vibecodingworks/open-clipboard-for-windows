@@ -124,11 +124,26 @@
     const text = dt.getData('text/plain').replace(/\r\n?/g, '\n');
     const types = Array.from(dt.types).join(', ');
     const files = Array.from(dt.files);
+    // Parse in inert template content. Never navigate, fetch or attach dragged markup.
+    const html = dt.getData('text/html');
+    let documentCheck = '';
+    if (html && html.length <= 4 * 1024 * 1024) {
+      const template = document.createElement('template');
+      template.innerHTML = html;
+      const fragment = template.content;
+      const pictures = [...fragment.querySelectorAll('img')];
+      if (pictures.length) {
+        const embedded = pictures.every(p => /^data:image\/png;base64,/i.test(p.getAttribute('src') || ''));
+        fragment.querySelectorAll('img,br').forEach(node => node.replaceWith(node.tagName === 'BR' ? '\n' : node.alt));
+        const matches = fragment.textContent.replace(/\r\n?/g, '\n').trim() === text.trim();
+        documentCheck = ' · 图片 ' + pictures.length + ' · 内嵌 ' + embedded + ' · 图文顺序与换行' + (matches ? '一致' : '请复核');
+      }
+    }
     const exact = text === marker;
     const lines = text ? text.split('\n').length : 0;
     reportDrag((e.isTrusted ? '原生事件' : '模拟事件') + ' · ' + types +
       ' · ' + lines + ' 行 · 示例逐字一致 ' + exact + ' · 文件数 ' + files.length +
-      (files.length ? ' · 字节 ' + files.map(file => file.size).join(', ') : ''));
+      (files.length ? ' · 字节 ' + files.map(file => file.size).join(', ') : '') + documentCheck);
   };
   function choose(id) {
     pictureTimes.length = 0;

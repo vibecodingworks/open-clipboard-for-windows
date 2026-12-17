@@ -39,6 +39,15 @@ internal static partial class Program
             Check(drop.Text == text && StyledText.ReadInline(drop.Filter(new()).Entries.Single()).Count == 3,
                 "OLE carries every figure in a rich text selection");
         }
+        foreach (bool plain in new[] { false, true })
+        {
+            using var value = DragData.Prepare(history, [first, photo, second, footer], plain, () => true, (_, _, _) => throw new Exception());
+            var drop = SystemClipboard.ImportDrop(value, "target", new());
+            var view = StyledText.ReadInline(drop.Filter(new()).Entries.Single());
+            Check(drop.Text == mixed && view.Images.Select(p => p.Width).SequenceEqual([3, 2, 2, 3]) &&
+                view.Value.Pieces.Any(p => p.Style.Bold && p.Text.Contains("早晨")) == !plain,
+                "mixed drag keeps inline and separate figures, clearing only styles in plain mode");
+        }
         var product = history.PrepareOutput(ids, false, true, default, richEditor: true);
         var document = product.Document!;
         Check(document.Text == mixed && Encoding.ASCII.GetString(document.Rtf).Split([@"\pngblip"], StringSplitOptions.None).Length == 5,

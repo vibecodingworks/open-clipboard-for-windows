@@ -63,6 +63,12 @@ Search for `cafe42`, press **Space** to [jump to Café４２](long-capture.png) 
 
 Press **Ctrl+E** to [edit from the current selection](long-editor.png). Use **Ctrl+Page Up / Page Down** to browse sections, **Ctrl+Home / End** to reach the ends and **Ctrl+A** to select this section. Leaving a section groups its changes into one undo step. Find, Replace All and Save apply to the whole record. Editing uses exact matches.
 
+## Drag between apps
+
+Drag text and pictures together from the list or grid into an editor. The app offers one HTML or RTF document in display order. Inline pictures, separate images and image groups keep their positions. The plain text preference clears styles. Text-only targets get captions or size labels. This leaves the Windows clipboard unchanged.
+
+The same limits as copying apply to a document, including 64 pictures, 24 MiB of PNG data and 96 million pixels. Drag files separately from text. A selection of only images or PDFs offers virtual files to compatible apps. Press **Esc** to cancel.
+
 ## Image groups
 
 Copy or drag a multi-page TIFF as image data to keep its pages together. File paths from Explorer still use file previews. Press **Space** to [browse the group](grouped-preview.png) with the arrow keys or thumbnails. The top buttons copy or save the current PNG at full resolution. **Ctrl+E** edits only the current image. From the list it opens an [image picker](grouped-choice.png).

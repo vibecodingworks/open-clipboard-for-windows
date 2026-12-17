@@ -54,8 +54,8 @@ public static partial class Words
         : "Samples leave Windows startup settings unchanged.";
     public static string DragChanged => IsChinese ? "待拖出的内容已更改。" : "The drag selection changed.";
     public static string DragTypes => IsChinese
-        ? "请选择多条文字、多组文件或图片与 PDF。"
-        : "Choose text clips, file groups or a selection of images and PDFs.";
+        ? "请选择文字、图文、文件组或图片与 PDF。"
+        : "Choose text, text with images, file groups, or images and PDFs.";
     public static string Drop => IsChinese ? "水滴" : "Droplet";
     public static string DropKinds => IsChinese ? "请拖入文本、图片、文件或属性列表。" : "Drop text, images, files or a property list.";
     public static string DroppedTextLimit => IsChinese

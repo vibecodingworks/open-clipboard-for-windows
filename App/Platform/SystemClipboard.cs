@@ -285,6 +285,8 @@ internal static partial class SystemClipboard
         return WriteFormats(owner, DocumentFormats(document), sequence, () => token.IsCancellationRequested);
     }
 
+    internal static uint[] DocumentFormatIds => [Html, Rtf, UnicodeText];
+
     internal static Dictionary<uint, byte[]> DocumentFormats(PictureDocument document)
     {
         if (Html == 0 || Rtf == 0) throw new InvalidOperationException(Words.CannotCreateRich);

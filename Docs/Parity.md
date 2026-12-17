@@ -43,4 +43,4 @@
 
 - 在 Windows x64 安装版的示例空间实际操作记事本和 Chrome。测试页用[本机服务](../Tests/serve-paste-target.cjs)记录原生粘贴事件、回车、焦点、选区两端、图像和换行。实际使用一个键盘布局，其他布局通过测试模拟。
 - 用 Mac 主线和稳定版的 Swift ClipboardCore 在 WSL 中生成、回读和重新导出归档，复现步骤见[兼容测试](../Tests/Compatibility/README.md)。Mac 端的 AppKit 与 Pages 渲染，以及 Word 的接收效果，仍待实机核对。
-- Windows 剪贴板和 WPF 回归在独立窗口站中运行。另用独立进程验证文字、文件、图片和 PDF 的 OLE 传输。跨应用的鼠标拖放仍需进一步实测。
+- Windows 剪贴板和 WPF 回归在独立窗口站中运行。另用独立进程验证文字、图文混排、文件、图片和 PDF 的 OLE 传输。跨应用的鼠标拖放仍需进一步实测。

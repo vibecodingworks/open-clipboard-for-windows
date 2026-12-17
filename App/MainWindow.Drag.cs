@@ -110,14 +110,8 @@ public partial class MainWindow
                     bool plain = preferences.PlainText;
                     byte[] AttachmentBytes(Clip attachment, DragPart part, int page) =>
                         worker.Run(() => DragData.ReadAttachment(history, attachment, part, page)).GetAwaiter().GetResult();
-                    bool needsRead = selected.All(c => c.Editable) &&
-                        (selected.Any(c => plain ? c.NeedsBookmarkIndex : c.HasFormatting) ||
-                         selected.Sum(c => c.Text.Length + 2L) > Core.Clip.MaxText ||
-                         plain && selected.Any(c => c.Bookmarks.Length > 1));
                     if (!Valid()) return;
-                    using var data = needsRead
-                        ? DragData.PendingText(worker.Run(() => DragData.Prepare(history, selected, plain, Valid, AttachmentBytes)), Valid)
-                        : DragData.FromSnapshot(selected, plain, Valid, AttachmentBytes);
+                    using var data = DragData.Start(worker, history, selected, plain, Valid, AttachmentBytes);
                     using var cue = new DragCue(Surface, row, ids.Length, plain);
                     NativeDrag.Copy(data, Valid, cue.Position);
                     if (data.Invalidated || !Valid()) Notice(Words.UnreadableSelection);
@@ -126,7 +120,7 @@ public partial class MainWindow
                 Notice(Words.LocalDrag);
             }
 
-            // Groups and mixed selections stay inside this panel. No record
+            // Groups and unsupported selections stay inside this panel. No record
             // identifiers, text or file paths are published in the marker.
             var marker = new DataObject();
             marker.SetData("OpenClipboard.InternalMove", "1", false);

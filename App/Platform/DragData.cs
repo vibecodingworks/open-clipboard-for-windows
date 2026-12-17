@@ -6,6 +6,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using OpenClipboard.Core;
 
@@ -37,8 +38,43 @@ internal sealed class DragData : IDataObject, IDisposable
     // mouse-up event. Only an actual native format request needs its result.
     private Task<DragData>? preparing;
     private int timeout;
-    internal static DragData PendingText(Task<DragData> data, Func<bool> valid, int timeoutMs = 1200) =>
-        new(valid) { preparing = data, timeout = timeoutMs };
+    private CancellationTokenSource? cancel;
+    private (uint Format, int Index)[]? announced;
+
+    internal static DragData Pending(Task<DragData> data, Func<bool> valid, int timeoutMs = 1200, bool illustrated = false) =>
+        new(valid)
+        {
+            preparing = data, timeout = timeoutMs,
+            announced = illustrated ? SystemClipboard.DocumentFormatIds.Append(Preferred).Select(id => (id, -1)).ToArray() : null
+        };
+
+    // Image-only selections keep their native / virtual file formats.
+    private static bool Illustrated(Clip[] clips) => PictureDocument.Supports(clips) && clips.Any(c => c.Editable);
+
+    internal static DragData Start(SerialWorker worker, History history, Clip[] selected, bool plain, Func<bool> valid, Read read)
+    {
+        bool illustrated = Illustrated(selected);
+        bool readText = selected.All(c => c.Editable) &&
+            (selected.Any(c => plain ? c.NeedsBookmarkIndex : c.HasFormatting) ||
+             selected.Sum(c => c.Text.Length + 2L) > Clip.MaxText ||
+             plain && selected.Any(c => c.Bookmarks.Length > 1));
+        if (!illustrated && !readText) return FromSnapshot(selected, plain, valid, read);
+        var stop = new CancellationTokenSource();
+        var token = stop.Token;
+        var task = worker.Run(() => Prepare(history, selected, plain, valid, read, token));
+        var pending = Pending(task, valid, illustrated: illustrated);
+        pending.cancel = stop;
+        return pending;
+    }
+
+    // On DragEnter, applications often enumerate or query every format.
+    // A self-contained document has a fixed set. Only GetData needs its bytes.
+    private ICollection<(uint Format, int Index)> Available()
+    {
+        if (announced != null && preparing is { IsCompleted: false } && current?.Invoke() == true)
+            return announced;
+        return Ready() ? parts.Keys : Array.Empty<(uint, int)>();
+    }
 
     private bool Ready()
     {
@@ -62,25 +98,28 @@ internal sealed class DragData : IDataObject, IDisposable
     internal static bool Supports(Clip[] selected) => selected.Length is > 0 and <= 10000 &&
         (selected.All(c => c.Editable) && selected.Sum(c => (long)c.Text.Length + 2) - 2 <= TextOutput.MaxBytes ||
          Clip.CanTransferFiles(selected) ||
-         selected.All(c => c.Binary) && selected.Sum(c => Math.Max(1, c.ImageCount)) <= 10000);
+         selected.All(c => c.Binary) && selected.Sum(c => Math.Max(1, c.ImageCount)) <= 10000 ||
+         Illustrated(selected) && PictureDocument.LimitError(selected) == null);
 
     internal static DragData Prepare(History history, Clip[] selected, bool plain, Func<bool> valid,
-        Read readAttachment)
+        Read readAttachment, CancellationToken token = default)
     {
+        token.ThrowIfCancellationRequested();
         var items = history.Items.ToDictionary(c => c.Id);
         if (selected.Any(c => !items.TryGetValue(c.Id, out var item) || c.Digest != item.Digest))
             throw new InvalidOperationException(Words.SelectionChanged);
-        if (plain && selected.Any(c => c.NeedsBookmarkIndex)) selected = selected.Select(history.PlainSource).ToArray();
+        if (plain && selected.All(c => c.Editable) && selected.Any(c => c.NeedsBookmarkIndex))
+            selected = selected.Select(history.PlainSource).ToArray();
         return FromSnapshot(selected, plain, valid, readAttachment, () =>
         {
-            var (value, document) = history.PrepareOutput(selected.Select(c => c.Id).ToArray(), false, false, default);
+            var (value, document) = history.PrepareOutput(selected.Select(c => c.Id).ToArray(), plain, false, token);
             return document == null ? SystemClipboard.NativeFormats(value!) : SystemClipboard.DocumentFormats(document);
         });
     }
 
     // A first drag can cross the entire list before the I/O queue runs.
     // Enter OLE immediately for formats known from immutable row metadata.
-    // Only the original rich formats have to be discovered on the worker.
+    // Rich text and illustrated documents are assembled on the worker.
     internal static DragData FromSnapshot(Clip[] selected, bool plain, Func<bool> valid,
         Read readAttachment, Func<Dictionary<uint, byte[]>>? rich = null)
     {
@@ -88,7 +127,7 @@ internal sealed class DragData : IDataObject, IDisposable
         if (selected.Select(c => c.Id).Distinct().Count() != selected.Length)
             throw new InvalidOperationException(Words.SelectionChanged);
         var result = new DragData(valid);
-        if (selected[0].Editable && !plain && selected.Any(c => c.HasFormatting))
+        if (Illustrated(selected) || selected[0].Editable && !plain && selected.Any(c => c.HasFormatting))
         {
             var formats = rich?.Invoke() ?? throw new InvalidOperationException(Words.CannotReadFormat);
             foreach (var pair in formats)
@@ -191,9 +230,10 @@ internal sealed class DragData : IDataObject, IDisposable
 
     public int QueryGetData(ref FORMATETC format)
     {
-        if (format.dwAspect != DVASPECT.DVASPECT_CONTENT || !Ready()) return BadFormat;
+        if (format.dwAspect != DVASPECT.DVASPECT_CONTENT) return BadFormat;
+        var formats = Available();
         var key = Key(format);
-        if (!parts.ContainsKey(key)) return BadFormat;
+        if (!formats.Contains(key)) return BadFormat;
         return (format.tymed & Media(key.Item1)) != 0 ? 0 : BadMedium;
     }
 
@@ -204,7 +244,7 @@ internal sealed class DragData : IDataObject, IDisposable
         if (status < 0) throw new COMException(Words.UnsupportedFormat, status);
         try
         {
-            if (current == null || !current()) throw new InvalidOperationException();
+            if (!Ready() || current == null || !current()) throw new InvalidOperationException();
             var key = Key(format);
             var bytes = parts[key]();
             if (key.Item1 == Contents && (format.tymed & TYMED.TYMED_ISTREAM) != 0)
@@ -230,8 +270,7 @@ internal sealed class DragData : IDataObject, IDisposable
     public IEnumFORMATETC EnumFormatEtc(DATADIR direction)
     {
         if (direction != DATADIR.DATADIR_GET) throw new COMException(Words.ReadOnly, NotImplemented);
-        if (!Ready()) return new FormatIterator([], 0);
-        return new FormatIterator(parts.Keys.Select(k => new FORMATETC
+        return new FormatIterator(Available().Select(k => new FORMATETC
         {
             cfFormat = unchecked((short)k.Format), dwAspect = DVASPECT.DVASPECT_CONTENT,
             lindex = k.Index, tymed = Media(k.Format)
@@ -272,6 +311,10 @@ internal sealed class DragData : IDataObject, IDisposable
     public void Dispose()
     {
         current = null;
+        cancel?.Cancel();
+        cancel?.Dispose();
+        cancel = null;
+        announced = null;
         parts.Clear();
         if (preparing is not { } data) return;
         preparing = null;
