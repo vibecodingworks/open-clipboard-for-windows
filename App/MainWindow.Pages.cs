@@ -96,7 +96,7 @@ public partial class MainWindow
     {
         int index = quickIndex = PreviewIndex();
         if (index < 0) RestoreReaderFrame();
-        else if (opening && !layout.HideQuickList) WidenReader();
+        else if (opening) OpenReaderFrame();
         FitQuickList();
         if (QuickPane.Visibility == Visibility.Visible) SyncQuickList();
         PreviousRecord.IsEnabled = index > 0 && !Busy;

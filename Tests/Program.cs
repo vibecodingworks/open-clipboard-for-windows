@@ -167,6 +167,12 @@ internal static partial class Program
                 Console.WriteLine($"PASS isolated WPF ({checks} assertions)");
                 return 0;
             }
+            if (args.Contains("--layout"))
+            {
+                CheckWindowLayout(Path.Combine(temp, "layout"));
+                Console.WriteLine($"PASS window geometry and persistence ({checks} assertions)");
+                return 0;
+            }
             if (args.Contains("--scale"))
             {
                 CheckScale(temp);

@@ -131,6 +131,8 @@ public static partial class Words
     public static string HideGrouped => IsChinese
         ? "另有 {0:N0} 条已分组记录只从首页隐藏。置顶内容保留。"
         : "Grouped clips ({0:N0}) will only be hidden from All. Pinned clips stay visible.";
+    public static string PreviewResetTip => IsChinese ? "双击窗口边缘或按 Ctrl+0 恢复默认预览大小" : "Double-click a window edge or press Ctrl+0 to reset preview size";
+    public static string PreviewSizeRestored => IsChinese ? "已恢复默认预览大小" : "Preview size reset";
     public static string HideQuickList => IsChinese ? "收起预览候选" : "Hide preview list";
     public static string ImagePdfHint => IsChinese
         ? "图片和 PDF 可按显示顺序一起拖出"

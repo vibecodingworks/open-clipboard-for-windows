@@ -16,6 +16,8 @@ Install the MSI on Windows 10 version 1809 or later with .NET Framework 4.8. You
 3. Check the destination in the footer. Press **Enter** or double-click to paste. **Ctrl+C** copies without pasting. By default **Shift+Enter** removes text formatting for one paste.
 4. Press **Space** for a [side-by-side preview](quick-en.png). Press **Esc** to return. **F1** shows your current shortcuts.
 
+Resize a floating preview by dragging its edge. Single and split views remember their sizes separately on each monitor. **Ctrl+B** toggles the candidate list. **Esc** restores the original history size. Double-click a window edge or press **Ctrl+0** to reset the current preview size. Detached previews have their own size and support the same reset.
+
 When you open history directly from Start or the tray, Enter copies. If the target changes, a security boundary blocks input or the clipboard changes, automatic paste can stop. Check the clipboard before pasting manually.
 
 **Settings → General** lets you hide the system tray icon and choose which buttons to show in the floating panel title bar. The icon turns amber when recording is paused. If your shortcut is unavailable, the icon temporarily reappears. Hiding it moves taskbar placement to the pointer. Right-click Settings to pin the panel, switch windows, pause recording, save the current clipboard or clear it after confirmation. A pinned panel always shows the unpin button.

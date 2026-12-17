@@ -22,6 +22,38 @@ internal sealed class WindowLayout
     }
 
     [DataMember] private Size[] sizes = [];
+
+    // Independent of the compact popup and detached preview. A narrow
+    // one-column preference should not collapse the split view elsewhere.
+    [DataContract]
+    private sealed class Reader(string device, bool single, double width, double height)
+    {
+        [DataMember] public string Device { get; private set; } = device;
+        [DataMember] public bool Single { get; private set; } = single;
+        [DataMember] public double Width { get; private set; } = width;
+        [DataMember] public double Height { get; private set; } = height;
+        internal bool Valid => !string.IsNullOrEmpty(Device) && Width is >= 366 and <= 16384 && Height is >= 418 and <= 16384;
+    }
+
+    [DataMember(EmitDefaultValue = false)] private Reader[]? readers;
+
+    public (double Width, double Height)? ReaderSize(string device, bool single)
+    {
+        var item = readers?.FirstOrDefault(r => r is { Valid: true } && r.Device == device && r.Single == single);
+        return item == null ? null : (item.Width, item.Height);
+    }
+
+    public WindowLayout WithReaderSize(string device, bool single, (double Width, double Height)? value)
+    {
+        if (ReaderSize(device, single) == value) return this;
+        var item = value is { } size ? new Reader(device, single, size.Width, size.Height) : null;
+        if (item is { Valid: false }) return this;
+        var keep = (readers ?? []).Where(r => r is { Valid: true } && (r.Device != device || r.Single != single));
+        var next = With();
+        next.readers = item == null ? keep.ToArray() : [item, .. keep.Take(23)];
+        return next;
+    }
+
     [DataContract]
     private sealed class Origin(string device, bool standalone, double x, double y)
     {
@@ -84,15 +116,16 @@ internal sealed class WindowLayout
     public WindowLayout With(string? group = null, bool? hideSidebar = null, bool? floatingSidebar = null) => new()
     {
         LastGroup = group ?? LastGroup, HideSidebar = hideSidebar ?? HideSidebar,
-        FloatingSidebar = floatingSidebar ?? FloatingSidebar, sizes = sizes ?? [], origins = origins,
+        FloatingSidebar = floatingSidebar ?? FloatingSidebar, sizes = sizes ?? [], origins = origins, readers = readers,
         quickListWidth = quickListWidth, HideQuickList = HideQuickList,
         previewWidth = previewWidth, previewHeight = previewHeight, InspectorDevice = InspectorDevice,
         inspectLeft = inspectLeft, inspectTop = inspectTop, inspectWidth = inspectWidth, inspectHeight = inspectHeight
     };
 
+    public static (double Width, double Height) DefaultPreviewSize => (490, 496);
     public (double Width, double Height) PreviewSize =>
         previewWidth is >= 366 and <= 16384 && previewHeight is >= 350 and <= 16384
-            ? (previewWidth, previewHeight) : (490, 496);
+            ? (previewWidth, previewHeight) : DefaultPreviewSize;
 
     public WindowLayout WithPreview(double width, double height)
     {

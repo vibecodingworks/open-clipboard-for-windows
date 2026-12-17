@@ -12,7 +12,7 @@ internal static class PanelPlacement
     private const int Gap = 12;
     internal const int MinPreviewWidth = 720;
 
-    // Width is temporarily borrowed by the reader. Avoid persisting these
+    // The reader temporarily borrows the history window. Avoid persisting its
     // coordinates as the preferred size of the compact history popup.
     internal sealed class ReaderAnchor(string device, Rectangle original, double initialScale)
     {
@@ -22,15 +22,13 @@ internal static class PanelPlacement
         {
             bool same = !Moved && display == device && Math.Abs(scale - initialScale) < .0001;
             var position = same ? original : current;
-            var size = new Size((int)Math.Round(original.Width * scale / initialScale), current.Height);
+            var size = new Size((int)Math.Round(original.Width * scale / initialScale),
+                (int)Math.Round(original.Height * scale / initialScale));
             // A normal round trip is pixel-exact, including a deliberately
             // edge-aligned popup. Clamp if the display has changed instead.
             var desired = new Rectangle(position.Location, size);
             if (area.Contains(desired)) return desired;
-            var frame = Calculate(area, size, Point.Empty, false);
-            frame.X = Math.Max(area.Left + Gap, Math.Min(position.Left, area.Right - Gap - frame.Width));
-            frame.Y = Math.Max(area.Top + Gap, Math.Min(position.Top, area.Bottom - Gap - frame.Height));
-            return frame;
+            return FitAt(area, position.Location, size);
         }
     }
 
@@ -48,25 +46,60 @@ internal static class PanelPlacement
         return new Rectangle(x, y, width, Math.Min(current.Height, area.Height));
     }
 
-    internal static ReaderAnchor? WidenReader(IntPtr hwnd)
+    internal static Rectangle FitReader(Rectangle area, Rectangle original, double scale,
+        (double Width, double Height)? saved, bool single)
+    {
+        if (saved is not { } preferred)
+            return single ? original : ReaderFrame(area, original, scale) ?? original;
+        var size = new Size((int)Math.Round(preferred.Width * scale), (int)Math.Round(preferred.Height * scale));
+        return FitAt(area, original.Location, size);
+    }
+
+    private static Rectangle FitAt(Rectangle area, Point origin, Size size)
+    {
+        var next = Calculate(area, size, Point.Empty, false);
+        next.X = Math.Max(area.Left + Gap, Math.Min(origin.X, area.Right - Gap - next.Width));
+        next.Y = Math.Max(area.Top + Gap, Math.Min(origin.Y, area.Bottom - Gap - next.Height));
+        return next;
+    }
+
+    internal static ReaderAnchor? BeginReader(IntPtr hwnd)
     {
         if (hwnd == IntPtr.Zero || !GetWindowRect(hwnd, out var rect)) return null;
         var screen = Screen.FromHandle(hwnd);
-        var scale = Scale(screen.WorkingArea);
         var current = Rectangle.FromLTRB(rect.Left, rect.Top, rect.Right, rect.Bottom);
-        if (ReaderFrame(screen.WorkingArea, current, scale) is not { } next ||
-            !SetWindowPos(hwnd, IntPtr.Zero, next.X, next.Y, next.Width, next.Height, 0x14)) return null;
-        return new ReaderAnchor(screen.DeviceName, current, scale);
+        return current.IntersectsWith(screen.WorkingArea)
+            ? new ReaderAnchor(screen.DeviceName, current, Scale(screen.WorkingArea)) : null;
     }
 
-    internal static void FoldReader(IntPtr hwnd, ReaderAnchor anchor)
+    // Recompute from the original history frame on each switch so hiding and
+    // showing the list never accumulates a position or DPI rounding error.
+    internal static bool ArrangeReader(IntPtr hwnd, ReaderAnchor anchor, WindowLayout? layout, bool requireList = false)
     {
-        if (hwnd == IntPtr.Zero || !GetWindowRect(hwnd, out var rect)) return;
+        if (hwnd == IntPtr.Zero || !GetWindowRect(hwnd, out var rect)) return false;
         var screen = Screen.FromHandle(hwnd);
         var area = screen.WorkingArea;
+        double scale = Scale(area);
         var current = Rectangle.FromLTRB(rect.Left, rect.Top, rect.Right, rect.Bottom);
-        var next = anchor.Fold(area, current, screen.DeviceName, Scale(area));
-        SetWindowPos(hwnd, IntPtr.Zero, next.X, next.Y, next.Width, next.Height, 0x14);
+        var original = anchor.Fold(area, current, screen.DeviceName, scale);
+        var next = layout == null ? original : FitReader(area, original, scale,
+            layout.ReaderSize(screen.DeviceName, layout.HideQuickList), layout.HideQuickList);
+        if (requireList && next.Width < MinPreviewWidth * scale) return false;
+        return current == next || SetWindowPos(hwnd, IntPtr.Zero, next.X, next.Y, next.Width, next.Height, 0x14);
+    }
+
+    internal static bool DoubleClickedBorder(int message, IntPtr hit) =>
+        message == 0x00A3 && hit.ToInt64() is >= 10 and <= 17; // WM_NCLBUTTONDBLCLK, HTLEFT through HTBOTTOMRIGHT
+
+    internal static bool ResetDetached(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero || !GetWindowRect(hwnd, out var rect)) return false;
+        var area = Screen.FromHandle(hwnd).WorkingArea;
+        var scale = Scale(area);
+        var (width, height) = WindowLayout.DefaultPreviewSize;
+        var next = FitAt(area, new Point(rect.Left, rect.Top),
+            new Size((int)Math.Round(width * scale), (int)Math.Round(height * scale)));
+        return SetWindowPos(hwnd, IntPtr.Zero, next.X, next.Y, next.Width, next.Height, 0x14);
     }
 
     // All monitor and cursor coordinates are device pixels, including negative

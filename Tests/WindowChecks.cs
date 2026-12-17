@@ -151,7 +151,19 @@ internal static partial class Program
         var sized = layout.WithInspector(other, -3, 42, 907, 513).Resized(first, true, 720, 679).Resized(first, false, 426, 603)
             .Moved(first, true, 74, 96).Moved(first, false, 26, 20).Moved(other, true, 301, 18)
             .WithQuickList(true, 342).WithPreview(459, 402).Resized(other, true, 968.5, 739)
-            .Resized(first, true, 769, 542).With("Image", true, true);
+            .WithReaderSize(first, false, (1000, 676)).WithReaderSize(first, true, (550, 583.5))
+            .WithReaderSize(other, false, (858.5, 644)).Resized(first, true, 769, 542).With("Image", true, true);
+        Check(sized.WithReaderSize(first, false, (400, 250)) == sized &&
+            sized.WithReaderSize(first, true, (double.NaN, 560)) == sized && sized.WithReaderSize("", true, (780, 580)) == sized,
+            "reject bad preview dimensions and missing display");
+        var auto = sized.WithReaderSize(first, false, null);
+        Check(auto.ReaderSize(first, false) == null && auto.ReaderSize(first, true) == (550, 583.5) &&
+            auto.WithReaderSize(first, false, null) == auto && auto.PreviewSize == (459, 402),
+            "restore defaults for just one quick preview");
+        Check(PanelPlacement.DoubleClickedBorder(0xA3, new IntPtr(10)) &&
+            PanelPlacement.DoubleClickedBorder(0xA3, new IntPtr(17)) &&
+            !PanelPlacement.DoubleClickedBorder(0xA3, new IntPtr(2)) &&
+            !PanelPlacement.DoubleClickedBorder(0xA1, new IntPtr(13)), "keep caption double-click and resize drag semantics");
         Check(layout.WithQuickList(true, double.NaN) == layout && layout.WithQuickList(false, 120) == layout,
             "reject invalid candidate pane dimensions");
         Check(!layout.FloatingSidebar && sized.With(hideSidebar: false).FloatingSidebar, "independent opt-in floating sidebar");
@@ -207,6 +219,12 @@ internal static partial class Program
             Check(wide.Right == original.Right && area.Contains(wide) && anchor.Fold(area, wide, first, scale) == original,
                 "grow to the left and fold exactly at " + scale);
             Check(PanelPlacement.ReaderFrame(area, wide, scale) == null, "avoid growing twice at " + scale);
+            var adjusted = PanelPlacement.FitReader(area, original, scale, (880, 452), false);
+            Check(area.Contains(adjusted) && adjusted.Width == Math.Round(880 * scale) && adjusted.Height == Math.Round(452 * scale) &&
+                anchor.Fold(area, adjusted, first, scale) == original, "restore height and width at " + scale);
+            var narrow = PanelPlacement.FitReader(area, original, scale, (440, 428), true);
+            Check(area.Contains(narrow) && narrow.Width == Math.Round(440 * scale) &&
+                PanelPlacement.FitReader(area, original, scale, null, true) == original, "single pane on large display " + scale);
             anchor.Moved = true;
             wide.X = area.Left + 75;
             var folded = anchor.Fold(area, wide, first, scale);
@@ -217,6 +235,8 @@ internal static partial class Program
         var small = new System.Drawing.Rectangle(0, 0, 1024, 720);
         Check(PanelPlacement.ReaderFrame(small, new(4, 5, 654, 700), 1.5) == null &&
             PanelPlacement.ReaderFrame(small, new(-21500, -21500, 436, 500), 1) == null, "small screen and offscreen fallback");
+        var savedLarge = PanelPlacement.FitReader(small, new(582, 12, 436, 600), 1.5, (1440, 950), false);
+        Check(small.Contains(savedLarge) && savedLarge.Width == 1000 && savedLarge.Height == 696, "clamp oversized preview");
         var limited = PanelPlacement.ReaderFrame(small, new(582, 12, 436, 600), 1.25)!.Value;
         Check(small.Contains(limited) && limited.Width == 1000 && limited.Right == 1012, "fit available work area exactly");
         var placed = PanelPlacement.DroppedPreview(area, size, new(-1200, 100), 1.5);
@@ -248,6 +268,9 @@ internal static partial class Program
                 restored.Position(other, false) == null, "independent encrypted origins survive resize, reorder and restart");
             Check(restored.InspectorDevice == other && restored.InspectorBounds == (-3, 42, 907, 513),
                 "inspector remembers position relative to display work area");
+            Check(restored.ReaderSize(first, false) == (1000, 676) && restored.ReaderSize(first, true) == (550, 583.5) &&
+                restored.ReaderSize(other, false) == (858.5, 644) && restored.ReaderSize(other, true) == null,
+                "encrypted quick sizes survive restart by display and pane count");
             Check(restored.PreviewSize == (459, 402), "keep preview size when browser dimensions change");
             Check(restored.QuickListWidth == 342 && restored.HideQuickList, "store quick list separately from history and pinned preview");
             Check(restored.Desired(first, true, 980) == (769, 542) && restored.Desired(first, false, 980) == (426, 603) &&

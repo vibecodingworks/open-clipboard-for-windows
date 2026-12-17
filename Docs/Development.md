@@ -28,6 +28,7 @@
 - `--languages` 核对两种语言的文案参数、历史搜索、分组条件与持久化。`--panel --english --screenshots` 生成英文示例并检查可见文字和读屏名称。两组测试都包含在打包流程中。
 - 新版本的 `Packaging/Notes/<版本>.md` 先写中文，再用 `## English` 分隔英文说明。每种语言用 `- ` 列出改动，应用内按界面语言离线读取。0.66.0 及以前的英文摘要存放在 `Packaging/Notes/English.md`。
 - `-Test` 在临时目录验证加密持久化、去重、保留上限、窗口交互和搜索。Win32 剪贴板和 WPF 窗口交互分别在独立进程、窗口站和桌面运行，避免测试键位受到桌面上实际按键的影响。可以单独用 `--clipboard` 或 `--panel` 运行这两组测试。无法创建隔离环境时测试会失败，不会改写交互桌面的剪贴板。 使用 `--panel --rich` 单独测试富文本预览的配色、查找、滚动、切换和跨窗口选区。 使用 `--panel --cards` 单独测试来源图标、缓存、三种布局的拖动预览和取消后选区。
+- `--layout` 验证不同缩放比例、负坐标屏幕、尺寸限制和加密保存。`--panel --quick-list` 在隔离桌面检查预览切换、边缘双击、尺寸恢复和选区。
 - `--panel --tray` 验证托盘显隐、暂停状态、热键冲突回退、浮窗标题栏和固定后切换窗口。可加 `--english` 或 `--screenshots`。
 - `--panel --memory` 验证实际 Windows 通知注册，再用可控信号检查低内存、恢复、提醒、草稿与缓存上限。可加 `--english` 或 `--screenshots`。`--panel --thumbnails` 检查图片和文件快照的队列、回收和滚动。
 - `--recovery` 检查异常记录、历史库与日志保留、损坏判定和指向切换。用 `--panel --recovery` 检查恢复界面，追加 `--english` 可检查英文。手动运行 `Tests\bin\Release\net48\OpenClipboard.Tests.exe --review-recovery` 会在当前桌面打开一个临时库的恢复窗口，退出或确认后自动检查旧文件并清理测试目录。

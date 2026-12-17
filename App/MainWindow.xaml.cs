@@ -255,6 +255,7 @@ public partial class MainWindow : Window
         desktop.KeyboardLayoutChanged += () => Dispatcher.BeginInvoke(new Action(RefreshKeyboardLabels));
         RefreshKeyboardLabels();
         desktop.Resized += SaveWindowSize;
+        desktop.ResetReader += ResetReaderSize;
         desktop.Moved += SaveWindowOrigin;
         desktop.Changed += sequence => Capture(sequence, false);
         desktop.TimeChanged += SystemTimeChanged;

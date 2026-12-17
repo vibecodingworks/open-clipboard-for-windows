@@ -278,6 +278,77 @@ internal static partial class Program
             WaitFor(() => panel.Page.Content is DetailPage { Picture.Source: System.Windows.Media.Imaging.BitmapSource { PixelWidth: 1280 } },
                 "full image after expanding");
             RenderExample(panel, "popup-reader", screenshots);
+            var window = new System.Windows.Interop.WindowInteropHelper(panel).Handle;
+            void ResizeReader(double w, double h)
+            {
+                panel.Width = w;
+                panel.Height = h;
+                Pump();
+                SendMessage(window, 0x0214, IntPtr.Zero, IntPtr.Zero);
+                SendMessage(window, 0x0232, IntPtr.Zero, IntPtr.Zero);
+                worker.Run(() => true).Wait();
+                Pump();
+            }
+            double customWidth = Math.Max(726, Math.Round(opened - 42));
+            double customHeight = Math.Max(420, Math.Round(height - 62));
+            ResizeReader(customWidth, customHeight);
+            Check(Math.Abs(panel.ActualWidth - customWidth) < 1 && Math.Abs(panel.ActualHeight - customHeight) < 1,
+                "manually adjust both reader dimensions");
+            KeyDown(panel, Key.Escape);
+            Pump();
+            Check(Original(), "resizing a quick preview must not resize the history popup");
+            KeyDown(panel, Key.Space);
+            Pump();
+            Check(Math.Abs(panel.ActualWidth - customWidth) < 1 && Math.Abs(panel.ActualHeight - customHeight) < 1 &&
+                panel.QuickPane.IsVisible, "reopen the adjusted split preview");
+            var detail = panel.Page.Content;
+            Toggle();
+            Check(Original(), "narrow mode initially uses the history frame");
+            ResizeReader(484, customHeight);
+            Toggle();
+            Check(panel.QuickPane.IsVisible && Math.Abs(panel.ActualWidth - customWidth) < 1, "recover preferred split width");
+            Toggle();
+            Check(!panel.QuickPane.IsVisible && Math.Abs(panel.ActualWidth - 484) < 1 && panel.Page.Content == detail,
+                "single pane size persists without changing the selected preview");
+            void ResetAtEdge()
+            {
+                SendMessage(window, 0xA3, new IntPtr(17), IntPtr.Zero);
+                worker.Run(() => true).Wait();
+                Pump();
+            }
+            ResetAtEdge();
+            Check(Original() && panel.Page.Content == detail, "double-clicking a border resets just this view");
+            Toggle();
+            Check(Math.Abs(panel.ActualWidth - customWidth) < 1, "split view survives single size reset");
+            ResizeReader(558, customHeight);
+            Check(!panel.QuickPane.IsVisible, "manual shrink can hide candidates");
+            Toggle();
+            Check(panel.QuickPane.IsVisible && Math.Abs(panel.ActualWidth - opened) < 1,
+                "explicit show-list request can recover from a narrow resize");
+            ResizeReader(customWidth, customHeight);
+            ResetAtEdge();
+            Check(Math.Abs(panel.ActualWidth - opened) < 1 && Math.Abs(panel.ActualHeight - height) < 1 &&
+                panel.Page.Content == detail, "restore split preview size and keep the selected record");
+            var detached = panel.GetPreview((Row)panel.List.SelectedItem);
+            detached.Show();
+            Pump();
+            detached.Width = 424;
+            detached.Height = 445;
+            Pump();
+            var detachedWindow = new System.Windows.Interop.WindowInteropHelper(detached).Handle;
+            SendMessage(detachedWindow, 0x0214, IntPtr.Zero, IntPtr.Zero);
+            SendMessage(detachedWindow, 0x0232, IntPtr.Zero, IntPtr.Zero);
+            worker.Run(() => true).Wait();
+            Pump();
+            Check(Math.Abs(store.Layout.PreviewSize.Width - 424) < 1, "store detached size separately");
+            SendMessage(detachedWindow, 0xA3, new IntPtr(10), IntPtr.Zero);
+            worker.Run(() => true).Wait();
+            Pump();
+            Check(store.Layout.PreviewSize == WindowLayout.DefaultPreviewSize && Math.Abs(detached.ActualWidth - 490) < 1 &&
+                panel.Page.Content == detail, "reset detached size without changing quick view");
+            detached.Close();
+            panel.Activate();
+            Pump();
         }
         KeyDown(panel, Key.Escape);
         Pump();

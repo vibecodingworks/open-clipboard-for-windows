@@ -741,6 +741,10 @@ public partial class MainWindow
                 {
                     if (!e.IsRepeat) ToggleQuickList();
                 }
+                else if (ctrl && key is Key.D0 or Key.NumPad0 && readerAnchor != null)
+                {
+                    if (!e.IsRepeat) ResetReaderSize();
+                }
                 else if (key == Key.F3 && (mods == ModifierKeys.None || shift) || key == Key.G && (ctrl || ctrlShift))
                     detail.Jump(shift || ctrlShift);
                 else if (ctrl && key == Key.E) detail.EditItem();

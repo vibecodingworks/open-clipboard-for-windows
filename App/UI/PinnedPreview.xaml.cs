@@ -73,9 +73,24 @@ public partial class PinnedPreview : Window
 
     private IntPtr Message(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
+        if (PanelPlacement.DoubleClickedBorder(message, wParam) && ResetSize(hwnd))
+        {
+            handled = true;
+            return IntPtr.Zero;
+        }
         if (PanelPlacement.ResizeComplete(message, ref resizing) && WindowState == WindowState.Normal && !closed)
             SizeSaved?.Invoke(ActualWidth, ActualHeight);
         return IntPtr.Zero;
+    }
+
+    private bool ResetSize(IntPtr hwnd)
+    {
+        if (closed || WindowState != WindowState.Normal || TransferHost.Content != null || Detail.Picker != null ||
+            !PanelPlacement.ResetDetached(hwnd)) return false;
+        var (width, height) = Core.WindowLayout.DefaultPreviewSize;
+        SizeSaved?.Invoke(width, height);
+        Notice(Words.PreviewSizeRestored);
+        return true;
     }
 
     internal void Refresh(Core.Clip? item)
@@ -135,7 +150,7 @@ public partial class PinnedPreview : Window
     {
         if (Topmost) Stay.SetResourceReference(BackgroundProperty, "AccentSoft"); else Stay.ClearValue(BackgroundProperty);
         Stay.SetResourceReference(ForegroundProperty, Topmost ? "Accent" : "Secondary");
-        Stay.ToolTip = Topmost ? Words.UnpinWindow : Words.PinnedWindow;
+        Stay.ToolTip = (Topmost ? Words.UnpinWindow : Words.PinnedWindow) + "\n" + Words.PreviewResetTip;
     }
 
     private void ToggleTop(object sender, RoutedEventArgs e) { Topmost = !Topmost; SetPin(); }
@@ -162,6 +177,8 @@ public partial class PinnedPreview : Window
         { if (!e.IsRepeat) Copy(copyPlain); }
         else if (key == Key.Enter && Keyboard.FocusedElement is not Button && panel.PasteKeys.Enter(mods, out var enterPlain))
         { if (!e.IsRepeat) Copy(enterPlain); }
+        else if (ctrl && key is Key.D0 or Key.NumPad0)
+        { if (!e.IsRepeat) ResetSize(new WindowInteropHelper(this).Handle); }
         else if (ctrl && key == Key.S) { if (!e.IsRepeat) Detail.ExportItem(); }
         else if (ctrl && key == Key.E) { if (!e.IsRepeat) Detail.EditItem(); }
         else if ((ctrl || shifted) && key == Key.O)

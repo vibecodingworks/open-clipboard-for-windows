@@ -26,6 +26,7 @@ internal sealed class Desktop : IDisposable
     public event Action<IntPtr>? Activating;
     public event Action? Resized;
     public event Action? Moved;
+    internal event Func<bool>? ResetReader;
     internal event Func<bool, bool>? SettingsKey;
     private bool resizing, moving;
 
@@ -91,6 +92,11 @@ internal sealed class Desktop : IDisposable
 
     private IntPtr Message(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
+        if (PanelPlacement.DoubleClickedBorder(message, wParam) && ResetReader?.Invoke() == true)
+        {
+            handled = true;
+            return IntPtr.Zero;
+        }
         if (message == 0x0216) moving = true; // WM_MOVING during user placement only
         if (PanelPlacement.ResizeComplete(message, ref resizing)) Resized?.Invoke();
         else if (message == 0x0232 && moving) Moved?.Invoke();

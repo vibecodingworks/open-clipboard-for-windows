@@ -42,7 +42,11 @@ public partial class MainWindow
     private void SaveWindowSize()
     {
         if (!IsVisible || switchingMode || WindowState != System.Windows.WindowState.Normal) return;
-        readerAnchor = null;
+        if (readerAnchor != null)
+        {
+            RememberLayout(layout.WithReaderSize(PanelPlacement.Device(handle), layout.HideQuickList, (ActualWidth, ActualHeight)));
+            return;
+        }
         var sized = layout.Resized(PanelPlacement.Device(handle), standalone, ActualWidth, ActualHeight);
         RememberLayout(PanelPlacement.Remember(handle, sized, standalone));
     }

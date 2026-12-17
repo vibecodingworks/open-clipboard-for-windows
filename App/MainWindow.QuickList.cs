@@ -15,21 +15,33 @@ public partial class MainWindow
     private bool syncingQuickList;
     private int quickIndex = -1;
     private PanelPlacement.ReaderAnchor? readerAnchor;
-    private bool CanWidenReader => transient && !standalone && IsVisible && handle != IntPtr.Zero &&
-        WindowState == WindowState.Normal && ActualWidth < PanelPlacement.MinPreviewWidth;
+    private bool FloatingReader => transient && !standalone && IsVisible && handle != IntPtr.Zero &&
+        WindowState == WindowState.Normal;
 
-    private bool WidenReader()
+    private void OpenReaderFrame()
     {
-        if (!CanWidenReader || readerAnchor != null) return false;
-        readerAnchor = PanelPlacement.WidenReader(handle);
-        return readerAnchor != null;
+        if (!FloatingReader || readerAnchor != null) return;
+        readerAnchor = PanelPlacement.BeginReader(handle);
+        if (readerAnchor != null) PanelPlacement.ArrangeReader(handle, readerAnchor, layout);
     }
 
     private void RestoreReaderFrame()
     {
         if (readerAnchor is not { } anchor) return;
         readerAnchor = null;
-        if (IsVisible && WindowState == WindowState.Normal) PanelPlacement.FoldReader(handle, anchor);
+        if (IsVisible && WindowState == WindowState.Normal) PanelPlacement.ArrangeReader(handle, anchor, null);
+    }
+
+    private bool ResetReaderSize()
+    {
+        if (!FloatingReader || readerAnchor == null || TransferHost.Content != null || choosingFile ||
+            Page.Content is not DetailPage { Editing: false, Picker: null }) return false;
+        var next = layout.WithReaderSize(PanelPlacement.Device(handle), layout.HideQuickList, null);
+        if (!PanelPlacement.ArrangeReader(handle, readerAnchor, next)) return false;
+        RememberLayout(next);
+        FitQuickList();
+        Notice(Words.PreviewSizeRestored);
+        return true;
     }
 
     // The candidates are a second, virtualized view over the exact same rows.
@@ -40,9 +52,9 @@ public partial class MainWindow
             Page.Content is DetailPage { Editing: false } && quickIndex >= 0;
         bool canSplit = ActualWidth >= PanelPlacement.MinPreviewWidth;
         bool show = reading && canSplit && !layout.HideQuickList;
-        QuickListButton.Visibility = reading && (canSplit || CanWidenReader) ? Visibility.Visible : Visibility.Collapsed;
+        QuickListButton.Visibility = reading && (canSplit || FloatingReader) ? Visibility.Visible : Visibility.Collapsed;
         string title = show ? Words.HideQuickList : Words.ShowQuickList;
-        QuickListButton.ToolTip = title + "  Ctrl+B";
+        QuickListButton.ToolTip = title + "  Ctrl+B" + (readerAnchor == null ? "" : "\n" + Words.PreviewResetTip);
         AutomationProperties.SetName(QuickListButton, title);
         bool changed = show != (QuickPane.Visibility == Visibility.Visible);
         if (show && !QuickDivider.IsDragging)
@@ -112,13 +124,21 @@ public partial class MainWindow
     {
         if (!QuickListButton.IsVisible) return;
         bool hide = QuickPane.Visibility == Visibility.Visible;
-        if (!hide && CanWidenReader && !WidenReader())
+        var next = layout.WithQuickList(hide, layout.QuickListWidth);
+        if (FloatingReader && readerAnchor != null)
         {
-            Notice(Words.SinglePane);
-            return;
+            string device = PanelPlacement.Device(handle);
+            // A manual resize can make an expanded reader narrower than two
+            // panes. An explicit request to show the list restores automatic width.
+            if (!hide && next.ReaderSize(device, false) is { Width: < PanelPlacement.MinPreviewWidth })
+                next = next.WithReaderSize(device, false, null);
+            if (!PanelPlacement.ArrangeReader(handle, readerAnchor, next, requireList: !hide))
+            {
+                if (!hide) Notice(Words.SinglePane);
+                return;
+            }
         }
-        RememberLayout(layout.WithQuickList(hide, layout.QuickListWidth));
-        if (hide) RestoreReaderFrame();
+        RememberLayout(next);
         FitQuickList();
     }
 
