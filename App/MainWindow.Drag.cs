@@ -15,7 +15,6 @@ public partial class MainWindow
     private string? draggedTab;
     private long[]? draggedRows;
     private int mouseGesture;
-    private Button? hoverTab;
     private DateTime lastDragScroll;
     private bool CanReorder => ActiveGroup.CanAdd && Search.Text.Trim() == "";
     private bool Moved(Point point) => Math.Abs(point.X - dragStart.X) > SystemParameters.MinimumHorizontalDragDistance ||
@@ -32,52 +31,11 @@ public partial class MainWindow
             dragStart = start.Value;
             if (!Moved(e.GetPosition(this))) return;
             start = null;
+            e.Handled = true;
             draggedTab = group.Key;
+            tab.ReleaseMouseCapture();
             StartDrag(tab);
         };
-        tab.AllowDrop = true;
-        void Hover(object sender, DragEventArgs e)
-        {
-            bool outside = draggedTab == null && draggedRows == null;
-            var allowed = outside ? ExternalHover(e, group, false) : draggedTab != null ? group.Key != draggedTab : group.CanAdd;
-            e.Handled = true;
-            e.Effects = !allowed ? DragDropEffects.None : draggedTab != null ? DragDropEffects.Move : DragDropEffects.Copy;
-            if (allowed && hoverTab != tab)
-            {
-                ResetDrop();
-                hoverTab = tab;
-                tab.SetResourceReference(BackgroundProperty, "AccentSoft");
-                tab.SetResourceReference(ForegroundProperty, "Accent");
-            }
-            bool vertical = tab.Parent == SideTabs;
-            var strip = vertical ? SideScroll : TabStrip;
-            var point = e.GetPosition(strip);
-            double offset = vertical ? point.Y : point.X;
-            double end = vertical ? strip.ActualHeight : strip.ActualWidth;
-            Nudge(offset < 24 ? -15 : offset > end - 24 ? 15 : 0, strip);
-        }
-        tab.DragEnter += Hover;
-        tab.DragOver += Hover;
-        tab.DragLeave += (_, _) => { ResetDrop(); EndExternal(); };
-        tab.Drop += (_, e) =>
-        {
-            if (draggedTab != null && group.Key != draggedTab) MoveGroup(draggedTab, Array.IndexOf(groups, group));
-            else if (draggedRows != null && group.CanAdd) ApplyMembership(draggedRows, group.Key, true);
-            else if (draggedTab == null && draggedRows == null) ExternalDrop(e, group, false);
-            if (draggedRows != null) e.Effects = group.CanAdd ? DragDropEffects.Copy : DragDropEffects.None;
-            e.Handled = true;
-        };
-    }
-
-    private void ResetDrop()
-    {
-        if (hoverTab == null) return;
-        if ((string)hoverTab.Tag != filter)
-        {
-            hoverTab.ClearValue(BackgroundProperty);
-            hoverTab.SetResourceReference(ForegroundProperty, "Secondary");
-        }
-        hoverTab = null;
     }
 
     private void StartDrag(UIElement source, Row? row = null)

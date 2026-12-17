@@ -105,7 +105,10 @@
                 </StackPanel>
               </Button>
             </StackPanel>
-            <ScrollViewer x:Name="SideScroll" Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+            <ScrollViewer x:Name="SideScroll" AllowDrop="True" Background="Transparent"
+                          PreviewDragEnter="GroupDragOver" PreviewDragOver="GroupDragOver"
+                          PreviewDragLeave="GroupDragLeave" PreviewDrop="GroupDrop"
+                          Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                           ScrollChanged="SideScrollChanged" PanningMode="VerticalOnly">
               <StackPanel x:Name="SideTabs"/>
             </ScrollViewer>
@@ -148,7 +151,10 @@
                     ToolTip="{x:Static res:Words.SwitchGroup}" AutomationProperties.Name="{x:Static res:Words.SwitchGroup}">
               <ui:Symbol Kind="Down" Width="17" Height="17"/>
             </Button>
-            <ScrollViewer x:Name="TabStrip" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Hidden"
+            <ScrollViewer x:Name="TabStrip" AllowDrop="True" Background="Transparent"
+                          PreviewDragEnter="GroupDragOver" PreviewDragOver="GroupDragOver"
+                          PreviewDragLeave="GroupDragLeave" PreviewDrop="GroupDrop"
+                          VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Hidden"
                           ScrollChanged="TabScrollChanged" PreviewMouseWheel="TabWheel" Focusable="False" PanningMode="HorizontalOnly">
               <StackPanel x:Name="Tabs" Orientation="Horizontal" VerticalAlignment="Center"/>
             </ScrollViewer>
@@ -270,6 +276,9 @@
             </DockPanel>
           </Border>
         </Grid>
+        <Canvas Grid.ColumnSpan="2" x:Name="GroupGuide" IsHitTestVisible="False" ClipToBounds="True">
+          <Border x:Name="GroupLine" CornerRadius="2" Background="{DynamicResource Accent}" Visibility="Collapsed"/>
+        </Canvas>
       </Grid>
 
       <Grid Grid.Row="1" Visibility="{Binding Visibility,ElementName=Page}">

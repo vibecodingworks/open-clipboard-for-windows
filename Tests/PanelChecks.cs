@@ -230,6 +230,7 @@ internal static partial class Program
         }
         if (options.Contains("--side"))
         {
+            CheckGroupInsertion(worker, screenshots);
             CheckFloatingSidebar(worker, screenshots);
             return;
         }
@@ -693,6 +694,7 @@ internal static partial class Program
         CheckTargetOpener(path, worker);
         CheckFileLabels(worker, screenshots);
         CheckFileThumbnails(worker, screenshots);
+        CheckGroupInsertion(worker, screenshots);
         CheckFloatingSidebar(worker, screenshots);
         CheckSelectionStatus(worker, screenshots);
         CheckExtraGroups(Path.Combine(path, "groups"), worker, screenshots);

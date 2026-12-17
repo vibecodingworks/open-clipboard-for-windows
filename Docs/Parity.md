@@ -20,7 +20,7 @@
 | 空格快速预览 | 空格、↑ / ↓、← / → | 上下切换记录，左右切换文件、图片、PDF 页面或长文分段。按 Esc 返回。 |
 | ⌘F、⌘G、⇧⌘G | Ctrl + F、Ctrl + G、Ctrl + Shift + G | 按 Ctrl + F 聚焦搜索，进入预览后用 Ctrl + G 跳到下一处，加 Shift 返回上一处。输入 `cafe42` 也能找到 `Café４２`。 |
 | ⇧⌘[ 和 ⇧⌘] 切组 | Ctrl + Shift + Tab 和 Ctrl + Tab | 默认也支持 Ctrl + Shift + [ 或 ]。切组保留手动输入的搜索词。 |
-| 加入普通分组、置顶 | Ctrl + M、Ctrl + P | [分组查找](group-picker.png)可查看多选归属。普通分组、置顶支持拖动排序。 |
+| 加入普通分组、置顶 | Ctrl + M、Ctrl + P | [分组查找](group-picker.png)可查看多选归属。普通分组、置顶支持拖动排序。拖动标签或侧栏分组时看[插入线](group-insertion.png)，停在边缘可连续滚动。 |
 | ⌘T、⌘N、⌘E | Ctrl + T、Ctrl + N、Ctrl + E | 改标题、新建文本、编辑文字或[标记图片](markup.png)。Ctrl + S 保存。 |
 | ⌘O 打开项目 | Ctrl + O | 多网址和多文件可以挑选。Ctrl + Shift + O 在资源管理器定位原文件。 |
 | 临时切换文本格式 | 默认 Shift + Enter | 在列表单选文本时按 Ctrl + Shift + V 只粘贴纯文本。文件、图片保留原类型。 |

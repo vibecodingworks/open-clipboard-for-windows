@@ -47,6 +47,7 @@ public partial class MainWindow
 
     private void BuildTabs()
     {
+        ResetDrop();
         visibleGroups = NavigationGroups();
         filter = ActiveGroup.Key;
         countWork?.Cancel();
@@ -90,6 +91,7 @@ public partial class MainWindow
 
     private void TabScrollChanged(object sender, ScrollChangedEventArgs e)
     {
+        RefreshGroupEdge(TabStrip);
         if (TabBar.ActualWidth <= 0) return;
         bool overflow = TabStrip.ExtentWidth > TabBar.ActualWidth + .5;
         GroupButton.Visibility = overflow ? Visibility.Visible : Visibility.Collapsed;

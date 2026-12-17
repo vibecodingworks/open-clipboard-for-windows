@@ -275,6 +275,7 @@ public partial class MainWindow : Window
     internal void Disconnect()
     {
         exiting = true;
+        ResetDrop();
         memorySignals?.Dispose();
         memorySignals = null;
         CardThumbnails.Clear();
@@ -453,6 +454,7 @@ public partial class MainWindow : Window
         if (TransferHost.Content is ISheet sheet) { sheet.RequestCancel(); return; }
         if (inspector?.TransferHost.Content is ISheet raw) { raw.RequestCancel(); return; }
         if (!MayDiscard()) return;
+        ResetDrop();
         if (IsVisible) RememberView(confirmed);
         returnTarget = null;
         target = null;

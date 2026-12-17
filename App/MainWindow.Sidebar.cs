@@ -70,6 +70,7 @@ public partial class MainWindow
 
     private void SideScrollChanged(object sender, ScrollChangedEventArgs e)
     {
+        RefreshGroupEdge(SideScroll);
         if (e.ExtentHeightChange != 0 || e.ViewportHeightChange != 0) RevealGroup();
     }
 

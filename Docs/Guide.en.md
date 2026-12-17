@@ -63,6 +63,10 @@ Search for `cafe42`, press **Space** to [jump to Café４２](long-capture.png) 
 
 Press **Ctrl+E** to [edit from the current selection](long-editor.png). Use **Ctrl+Page Up / Page Down** to browse sections, **Ctrl+Home / End** to reach the ends and **Ctrl+A** to select this section. Leaving a section groups its changes into one undo step. Find, Replace All and Save apply to the whole record. Editing uses exact matches.
 
+## Organize groups
+
+Drag a tab or sidebar group towards either half of a neighboring group. The [insertion line](group-insertion.png) marks its new position. Hold near the edge to scroll, or press **Esc** to cancel. Dropping clips on a highlighted group adds them to it.
+
 ## Drag between apps
 
 Drag text and pictures together from the list or grid into an editor. The app offers one HTML or RTF document in display order. Inline pictures, separate images and image groups keep their positions. The plain text preference clears styles. Text-only targets get captions or size labels. This leaves the Windows clipboard unchanged.
