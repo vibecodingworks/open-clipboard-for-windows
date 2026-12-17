@@ -6,12 +6,12 @@
   Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>V</kbd> to find text, pictures and files you copied and paste them at the cursor.
 </p>
 <p align="center">
-  <a href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/download/windows-0.89.0-preview/Open-Clipboard-0.89.0-Windows-x64.msi"><strong>Download MSI</strong></a> &nbsp;·&nbsp; <a> href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/download/windows-0.89.0-preview/Open-Clipboard-0.89.0-Windows-x64.zip">ZIP archive</a> &nbsp;·&nbsp; <a> href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/tag/windows-0.89.0-preview">Notes &amp; checksums</a>
+  <a href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/download/windows-0.89.0-preview/Open-Clipboard-0.89.0-Windows-x64.msi"><strong>Download MSI</strong></a> &nbsp;·&nbsp; <a href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/download/windows-0.89.0-preview/Open-Clipboard-0.89.0-Windows-x64.zip">ZIP archive</a> &nbsp;·&nbsp; <a href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases/tag/windows-0.89.0-preview">Notes &amp; checksums</a>
   <br>
   <sub>0.89.0 preview　·　Windows 10 version 1809 or later, x64　·　.NET Framework 4.8</sub>
 </p>
 <p align="center">
-  <a href="README.md">简体中文</a> &nbsp;·&nbsp; <a> href="Docs/Guide.en.md">User guide</a> &nbsp;·&nbsp; <a> href="Docs/History.md">Earlier versions</a> &nbsp;·&nbsp; <a> href="https://github.com/vibecodingworks/open-clipboard">macOS app</a>
+  <a href="README.md">简体中文</a> &nbsp;·&nbsp; <a href="Docs/Guide.en.md">User guide</a> &nbsp;·&nbsp; <a href="Docs/History.md">Earlier versions</a> &nbsp;·&nbsp; <a href="https://github.com/vibecodingworks/open-clipboard">macOS app</a>
 </p>
 
 <p align="center">
@@ -20,7 +20,7 @@
     <img src="Docs/tour-en.png" width="760" alt="Open history with Ctrl + Alt + V, search for Lakeside, move down to Lakeside sunset, preview with Space and confirm with Enter">
   </picture>
   <br>
-  <sub><a href="Docs/tour-en.png">Watch demo</a> &nbsp;·&nbsp; <a> href="Docs/dark.png">Dark mode</a> &nbsp;·&nbsp; <a> href="Docs/grid.png">Grid</a> &nbsp;·&nbsp; <a> href="Docs/standalone.png">Main window</a> &nbsp;·&nbsp; <a> href="Docs/inline-preview.png">Text and images</a></sub>
+  <sub><a href="Docs/tour-en.png">Watch demo</a> &nbsp;·&nbsp; <a href="Docs/dark.png">Dark mode</a> &nbsp;·&nbsp; <a href="Docs/grid.png">Grid</a> &nbsp;·&nbsp; <a href="Docs/standalone.png">Main window</a> &nbsp;·&nbsp; <a href="Docs/inline-preview.png">Text and images</a></sub>
 </p>
 
 ## Paste your first clip
