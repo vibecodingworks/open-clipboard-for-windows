@@ -49,6 +49,7 @@ public partial class GuidePage
         Row(paste, Words.PreviousOrNext, "↑  /  ↓");
         Row(paste, settings.AutoPaste && panel.ActiveKey != "" ? Words.PasteTarget : Words.CopyClipboard, Words.EnterDoubleClick);
         Row(paste, Words.CopyOnly, "Ctrl + C");
+        Row(paste, Words.PastePlain, "Ctrl + Shift + Insert");
         if (format.Switch != 0)
             Row(paste, Words.Temporary + format.Alternate, format.Name + " + Enter");
         if (settings.FormatKey != TextModifier.Shift) Row(paste, Words.GetPlain, "Shift + Enter");

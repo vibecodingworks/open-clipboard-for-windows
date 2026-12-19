@@ -66,6 +66,7 @@ internal sealed partial class History : IDisposable
             PrepareLayout();
             PrepareUsage(location?.FilePath);
             bool hasPreferences;
+            bool upgradeShortcut = false;
             using (var query = db.Prepare("SELECT data FROM preferences WHERE id=1"))
             {
                 hasPreferences = query.Read();
@@ -73,11 +74,13 @@ internal sealed partial class History : IDisposable
                 {
                     using var stream = new MemoryStream(Unprotect(query.Bytes(0)));
                     Settings = (Preferences)new DataContractJsonSerializer(typeof(Preferences)).ReadObject(stream);
+                    upgradeShortcut = Settings.UsesLegacyHistoryShortcut;
                     Settings.Validate();
                 }
             }
             if (!firstRun && !hasPreferences && !IsDemo) PanelKeys.KeepLegacyGroupShortcut(Settings);
             ReadLibrary(hasPreferences);
+            if (upgradeShortcut) StorePreferences(Settings);
             // An older client can create pins while the navigation tab is absent.
             if (Groups.Any(g => g.Removed) && items.Any(c => c.Pinned)) SaveGroups(Groups);
             // No silent time-based deletion on upgrades, including pre-settings builds.

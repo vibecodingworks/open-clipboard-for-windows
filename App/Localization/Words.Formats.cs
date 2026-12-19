@@ -128,9 +128,6 @@ public static partial class Words
     public static string ProcessNameOnly => IsChinese
         ? "请输入进程名，可带 .exe，请勿填写路径或通配符。"
         : "Enter a process name with an optional .exe suffix. Omit paths and wildcards.";
-    public static string QuickBindingConflict => IsChinese
-        ? "此组合用于数字快选或切换复制格式，请更换组合键。"
-        : "Used for number selection or formatting. Choose another combination.";
     public static string QuickGroup => IsChinese ? "快速选择分组" : "Find group";
     public static string QuickPlain => IsChinese ? "快速粘贴为纯文本" : "Quick paste as text";
     public static string ReadRulesError => IsChinese ? "无法读取规则，请检查文件格式。" : "Can't read rules. Check the file format.";

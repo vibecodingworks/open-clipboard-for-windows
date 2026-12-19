@@ -12,14 +12,15 @@ internal enum GlobalAction { History, Plain, Pause, Pointer, ClearClipboard, Cle
 // Persist canonical names, never a localized keyboard name or WPF enum number.
 internal static class HotKeys
 {
-    public const string Default = "Ctrl + Alt + V";
-    public static readonly string[] Options = [Default, "Ctrl + Alt + C", "Ctrl + Alt + Space", "Alt + Shift + V"];
+    public const string Default = "Ctrl + Shift + V";
+    public static readonly string[] Options = [Default, "Win + Shift + V", "Win + V", "Alt + Shift + V"];
+    // Only use a Windows shortcut when the user explicitly selects it.
+    public static readonly string[] Fallbacks = [Default, "Alt + Shift + V", "Ctrl + Shift + F8"];
     public static readonly GlobalAction[] Actions = [GlobalAction.History, GlobalAction.Plain, GlobalAction.Pause, GlobalAction.Pointer,
         GlobalAction.ClearClipboard, GlobalAction.ClearHistory, GlobalAction.Inspector];
     private const ModifierKeys CtrlAlt = ModifierKeys.Control | ModifierKeys.Alt;
-    private const ModifierKeys AllMods = CtrlAlt | ModifierKeys.Shift;
+    private const ModifierKeys AllMods = CtrlAlt | ModifierKeys.Shift | ModifierKeys.Windows;
     private const ModifierKeys CtrlShift = ModifierKeys.Control | ModifierKeys.Shift;
-    private const ModifierKeys AltShift = ModifierKeys.Alt | ModifierKeys.Shift;
 
     public static string Label(GlobalAction action) => action switch
     {
@@ -66,6 +67,7 @@ internal static class HotKeys
 
     public static string ModifierName(ModifierKeys mods) => string.Join(" + ", new[]
     {
+        (mods & ModifierKeys.Windows) != 0 ? "Win" : "",
         (mods & ModifierKeys.Control) != 0 ? "Ctrl" : "",
         (mods & ModifierKeys.Alt) != 0 ? "Alt" : "",
         (mods & ModifierKeys.Shift) != 0 ? "Shift" : ""
@@ -83,19 +85,30 @@ internal static class HotKeys
     }
 
     public static bool Reserved(Preferences p, string name) =>
-        TryParse(name, out var mods, out var key) && p.PasteKeys.Reserved(mods, key);
+        TryParse(name, out var mods, out var key) && PanelKeys.Reserved(p, mods, key);
 
     public static string Format(ModifierKeys mods, Key key)
     {
-        if (mods is not (CtrlAlt or CtrlShift or AltShift or AllMods)) return "";
-        if (key is not (>= Key.A and <= Key.Z or >= Key.D0 and <= Key.D9 or >= Key.NumPad0 and <= Key.NumPad9
-            or >= Key.F1 and <= Key.F11 or Key.Space)) return "";
-        // Keep Windows, common editing, browser, accessibility and panel
-        // combinations local to their applications.
-        if (key is Key.F4 or Key.F10 || mods == CtrlShift &&
-            (key == Key.Space || key is >= Key.A and <= Key.Z && "ABCDFGHILMNOPRSTVWXYZ".Contains(key.ToString()))) return "";
-        string suffix = key is >= Key.D0 and <= Key.D9 ? (key - Key.D0).ToString() : key.ToString();
-        return ModifierName(mods) + " + " + suffix;
+        if ((mods & ~AllMods) != 0 || key == Key.F12) return "";
+        bool function = key is >= Key.F1 and <= Key.F24;
+        // Unmodified and Shift-only typing must never trigger a global action.
+        if (mods is ModifierKeys.None or ModifierKeys.Shift && !function) return "";
+        if (!function && key is not (>= Key.A and <= Key.Z or >= Key.D0 and <= Key.D9 or >= Key.NumPad0 and <= Key.NumPad9
+            or Key.Space or Key.Insert or Key.Home or Key.End or Key.PageUp or Key.PageDown
+            or Key.Left or Key.Right or Key.Up or Key.Down or Key.OemOpenBrackets or Key.OemCloseBrackets)) return "";
+        // Automatic paste itself sends Ctrl+V. Keep basic editing available too.
+        if (mods == ModifierKeys.Control && key is Key.A or Key.C or Key.V or Key.X or Key.Y or Key.Z ||
+            mods == ModifierKeys.Alt && key is Key.F4 or Key.Space ||
+            mods == CtrlShift && key is Key.C or Key.Space or Key.Insert ||
+            mods == ModifierKeys.None && key == Key.F1) return "";
+        string suffix = key switch
+        {
+            >= Key.D0 and <= Key.D9 => (key - Key.D0).ToString(),
+            Key.OemOpenBrackets => "[", Key.OemCloseBrackets => "]",
+            Key.PageUp => "PageUp", Key.PageDown => "PageDown",
+            _ => key.ToString()
+        };
+        return mods == ModifierKeys.None ? suffix : ModifierName(mods) + " + " + suffix;
     }
 
     public static bool TryParse(string? text, out ModifierKeys mods, out Key key) =>
@@ -107,10 +120,10 @@ internal static class HotKeys
         mods = ModifierKeys.None;
         if (string.IsNullOrEmpty(text) || text!.Length > 40) return false;
         string[] parts = text.Split([" + "], StringSplitOptions.None);
-        if (parts.Length > 4) return false;
+        if (parts.Length > 5) return false;
         for (int i = 0; i < parts.Length - 1; ++i)
             mods |= parts[i] switch { "Alt" => ModifierKeys.Alt, "Ctrl" => ModifierKeys.Control,
-                "Shift" => ModifierKeys.Shift, _ => ModifierKeys.None };
+                "Shift" => ModifierKeys.Shift, "Win" => ModifierKeys.Windows, _ => ModifierKeys.None };
         string value = parts[parts.Length - 1];
         if (value.Length == 1 && value[0] is >= '0' and <= '9') key = Key.D0 + (value[0] - '0');
         else if (value == "[") key = Key.OemOpenBrackets;
@@ -123,7 +136,7 @@ internal static class HotKeys
     {
         if (value == "" && action != GlobalAction.History) return null;
         if (!TryParse(value, out _, out _)) return Words.ReservedCombo;
-        if (Reserved(p, value)) return Words.QuickBindingConflict;
+        if (Reserved(p, value)) return Words.PanelKeyConflict;
         if (PanelKeys.Owner(p, value) is { } local) return Words.PanelConflictPrefix + PanelKeys.Label(local) + Words.KeyConflictEnd;
         foreach (var other in Actions)
             if (other != action && Get(p, other) == value) return Words.ConflictPrefix + Label(other) + Words.ConflictSuffix;

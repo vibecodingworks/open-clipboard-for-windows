@@ -308,8 +308,8 @@ public static partial class Words
     public static string ShareMore => IsChinese ? "共享…" : "Share…";
     public static string Shortcuts => IsChinese ? "快捷键" : "Shortcuts";
     public static string ShortcutTaken => IsChinese
-        ? "快捷键已被占用，请选择其他组合。"
-        : "Shortcut in use. Choose another combination.";
+        ? "Windows 或其他应用已占用该快捷键，已保留原设置。"
+        : "Windows or another app uses that shortcut. Your previous setting is unchanged.";
     public static string ShowAll => IsChinese ? "显示「全部」" : "Show All";
     public static string ShowInAll => IsChinese ? "在首页显示" : "Show in All";
     public static string ShowSidebar => IsChinese ? "显示分组侧栏" : "Show group sidebar";

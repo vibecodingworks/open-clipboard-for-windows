@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">Open Clipboard for Windows</h1>
 <p align="center">
-  按 <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>V</kbd>，找回复制过的文字、图片和文件，直接粘贴到光标处。
+  按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd>，找回复制过的文字、图片和文件，直接粘贴到光标处。
 </p>
 <p align="center">
   <a href="https://vibecodingworks.github.io/.github/?latest=open-clipboard-for-windows/windows-x64"><strong>下载 MSI 安装包</strong></a> &nbsp;·&nbsp; <a href="https://vibecodingworks.github.io/.github/?latest=open-clipboard-for-windows/windows-x64-zip">免安装 ZIP</a> &nbsp;·&nbsp; <a href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases">更新与校验</a>
@@ -17,7 +17,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="Docs/tour-still.png">
-    <img src="Docs/tour.png" width="760" alt="按 Ctrl + Alt + V 呼出历史，搜索「湖畔」，按向下键选中「湖畔日落」，空格预览，回车取用">
+    <img src="Docs/tour.png" width="760" alt="按 Ctrl + Shift + V 呼出历史，搜索「湖畔」，按向下键选中「湖畔日落」，空格预览，回车取用">
   </picture>
   <br>
   <sub><a href="Docs/tour.png">示例动画</a> &nbsp;·&nbsp; <a href="Docs/dark.png">深色模式</a> &nbsp;·&nbsp; <a href="Docs/grid.png">图片网格</a> &nbsp;·&nbsp; <a href="Docs/standalone.png">独立窗口</a> &nbsp;·&nbsp; <a href="Docs/inline-preview.png">图文预览</a></sub>
@@ -27,10 +27,12 @@
 
 1. **安装并打开。** 运行 MSI，从开始菜单打开 **Open Clipboard**。使用 ZIP 时，请将整个压缩包解压到新文件夹，再运行 `OpenClipboard.exe`。程序和安装包暂未签名，可在发布页核对 SHA-256。
 2. **试着连续复制两段文字。** 应用只记录启动后复制的内容。想保留启动前的那一条，可以右键托盘图标，选择「保存当前剪贴板」。
-3. **回到要输入的地方。** 按 **Ctrl + Alt + V**，输入第一段里的几个字。也可以搜来源应用、文件名，或用 **↑ / ↓** 选一条记录。
+3. **回到要输入的地方。** 按 **Ctrl + Shift + V**，输入第一段里的几个字。也可以搜来源应用、文件名，或用 **↑ / ↓** 选一条记录。
 4. **看一眼底栏的粘贴目标。** 按 **Enter** 或双击，把第一段粘贴回来。用托盘或开始菜单直接打开时，回车只会复制。目标改变或权限不足时，检查剪贴板内容后可用 **Ctrl + V** 手动粘贴。
 
-**从旧版升级**　保存编辑内容，从托盘或设置退出应用，再直接运行新 MSI。沿用原来的历史、分组和设置，无需卸载或迁移数据库。
+**更改呼出键**　从 0.91.0 起，默认按 **Ctrl + Shift + V** 呼出历史。升级时会替换旧默认键，保留其他自定义组合。在「设置 → 通用 → 快捷键与快贴」中可直接录制，也可从「常用呼出键」选择 **Win + Shift + V** 或 **Win + V**。如果系统已占用该组合，会保留原设置。
+
+**从旧版升级**　保存编辑内容，从托盘或设置退出应用，再直接运行新 MSI。沿用原来的历史和分组，无需卸载或迁移数据库。
 
 ## 用键盘整理和取用
 
@@ -38,7 +40,7 @@
 | --- | --- |
 | 确认长文、图片或 PDF 的内容 | **空格** 预览，**Esc** 返回 |
 | 选择带编号的记录 | 按住 **Alt** 显示编号，按 **1–9** 或 **0** 取用 |
-| 只复制，或者只粘贴文字 | **Ctrl + C** 只复制。列表单选时按 **Ctrl + Shift + V** 粘贴纯文本 |
+| 只复制，或者只粘贴文字 | **Ctrl + C** 只复制。列表单选时按 **Ctrl + Shift + Insert** 粘贴纯文本 |
 | 给截图起个方便检索的名字 | **Ctrl + T** 改标题，**Enter** 保存 |
 | 修改文字或在图片上做标记 | **Ctrl + E** 编辑，**Ctrl + S** 保存 |
 | 一次取用多条 | 在列表中按 **Shift + ↑ / ↓** 连选，或按住 **Ctrl** 点击，再按 **Enter** |

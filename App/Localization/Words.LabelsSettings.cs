@@ -131,8 +131,8 @@ public static partial class Words
         ? "只在本机生成。导出仅包含下方字段和状态变化，不含剪贴内容、文件路径、应用列表或按键组合。"
         : "Generated locally. Exports include only the fields and status changes below. Clip contents, file paths, app lists and key combinations stay private.";
     public static string ReservedKeys => IsChinese
-        ? "常用编辑键和系统组合键会保留给原应用。"
-        : "Common editing and system shortcuts stay with the current app.";
+        ? "全局快捷键在其他应用中也会生效。若 Windows 或其他应用已占用该组合，会保留原设置。"
+        : "Global shortcuts work across apps. If Windows or another app already uses a shortcut, your current setting stays in place.";
     public static string ResetDatabase => IsChinese ? "重置数据库…" : "Reset database…";
     public static string ResetLabel => IsChinese ? "重置" : "Reset";
     public static string ResetPanelHelp => IsChinese ? "恢复面板默认快捷键，清除快速选择分组键" : "Reset panel shortcuts and clear the Find group key";

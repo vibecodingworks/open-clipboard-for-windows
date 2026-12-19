@@ -830,7 +830,8 @@ public partial class MainWindow
         {
             if (!e.IsRepeat) SelectOrDefer(Pick.Take, asText: enterPlain);
         }
-        else if ((ctrl || ctrlShift) && key == Key.V && (List.IsKeyboardFocusWithin || Navigating))
+        else if (((ctrl || ctrlShift) && key == Key.V || ctrlShift && key == Key.Insert) &&
+                 (List.IsKeyboardFocusWithin || Navigating))
         {
             if (!e.IsRepeat) SelectOrDefer(Pick.Single, asText: ctrlShift || preferences.PlainText);
         }

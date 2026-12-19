@@ -39,7 +39,8 @@ internal static partial class Program
             panel.Show();
             WaitFor(() => panel.List.Items.Count == 8 && panel.List.IsHitTestVisible, "tour sample history");
             Frame(1, L("呼出历史", "Open history"),
-                L("把光标放在要粘贴的位置，\n按快捷键查看最近复制的内容。", "Focus the destination, then\nbring up your recent clips."), "Ctrl", "Alt", "V");
+                L("把光标放在要粘贴的位置，\n按快捷键查看最近复制的内容。", "Focus the destination, then\nbring up your recent clips."),
+                HotKeys.Default.Split([" + "], StringSplitOptions.None));
 
             panel.Search.Text = L("湖畔", "Lakeside");
             panel.Search.CaretIndex = panel.Search.Text.Length;

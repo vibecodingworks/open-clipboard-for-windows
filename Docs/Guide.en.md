@@ -12,7 +12,7 @@
 Install the MSI on Windows 10 version 1809 or later with .NET Framework 4.8. You can also extract the ZIP and run `OpenClipboard.exe` with all the accompanying files. The app and installer are unsigned. To upgrade, save any open edits and quit from the system tray or Settings before running the new MSI.
 
 1. Launch **Open Clipboard** from Start. Copy a sentence or image. The app starts with new copies and leaves the existing clipboard alone.
-2. Place the cursor where you want the content. Press **Ctrl+Alt+V** and type a few words from the clip, a file name or a source app.
+2. Place the cursor where you want the content. Press **Ctrl+Shift+V** and type a few words from the clip, a file name or a source app.
 3. Check the destination in the footer. Press **Enter** or double-click to paste. **Ctrl+C** copies without pasting. By default **Shift+Enter** removes text formatting for one paste.
 4. Press **Space** for a [side-by-side preview](quick-en.png). Press **Esc** to return. **F1** shows your current shortcuts.
 
@@ -28,8 +28,14 @@ To explore without adding to local history, quit the app and run `OpenClipboard.
 
 ## Useful shortcuts
 
+**Ctrl+Shift+V** opens history even in apps that normally use it for plain text. Upgrading replaces the old default and keeps other custom shortcuts. To change it, open **Settings → General → Shortcuts & quick paste**. Click the shortcut and press a new combination using Ctrl, Alt or Win, optionally with Shift. You can also use a function key such as F8. Esc cancels and Backspace resets the history shortcut.
+
+If Windows responds first, pick **Win+Shift+V** or **Win+V** directly from **Common shortcuts**. If Windows or another app already owns the combination, your previous binding stays active.
+
 | Action | Default shortcut |
 | --- | --- |
+| Open history | Ctrl+Shift+V |
+| Paste plain text from one selected clip | Ctrl+Shift+Insert |
 | Show the group sidebar or the preview list | Ctrl+B |
 | Switch between floating panel and main window | Ctrl+Shift+Space |
 | Switch between rich list, compact list and grid | Ctrl+1, Ctrl+2, Ctrl+3 |
@@ -83,13 +89,13 @@ You can also copy or drag a selection made entirely of inline PNG or JPEG images
 
 Open a [mixed selection](inline-preview.png) to read text and embedded PNG or JPEG pictures together. Select one image and press **Ctrl+C** to copy a full-size PNG. Copy a [range of text and images](inline-selected.png) to keep emphasis and line breaks. Switching to plain text and back or detaching a preview preserves the selection. With image capture disabled, new mixed clips keep plain text only. PNG and JPEG exclusion rules apply to both HTML and RTF, even if only one is shown.
 
-Press **Ctrl+E** to [edit a mixed clip](inline-editor.png). Rich text supports pictures, mixed paste, cut, undo, redo and replace all. **Ctrl+Shift+V** inserts just the text. Switching to plain text removes pictures and styles. Press **Ctrl+Z** to restore them. Saving checks that the generated clip still has the same images in the right places. The 2 MiB format limit includes embedded pictures. If saving fails, the draft stays open.
+Press **Ctrl+E** to [edit a mixed clip](inline-editor.png). Rich text supports pictures, mixed paste, cut, undo, redo and replace all. **Ctrl+Shift+Insert** inserts just the text. Switching to plain text removes pictures and styles. Press **Ctrl+Z** to restore them. Saving checks that the generated clip still has the same images in the right places. The 2 MiB format limit includes embedded pictures. If saving fails, the draft stays open.
 
 [Dark editors](inline-editor-dark.png) follow the same color preference as previews. Hover over a color tool to see its source value. Switching themes preserves the selection, undo history and original colors for saving and copying.
 
 Right-click the toolbar or press **Ctrl+Shift+T** to [customize this editor](editor-toolbar-en.png). Drag a handle or use **Alt+↑ / ↓** to reorder tools. Press **Space** to show or hide a group. On the Save row, press **← / →** to move the button between the title bar and the toolbar. **Ctrl+S** works even when Save is hidden. Choose Done to keep the layout in this window or press Esc to cancel.
 
-Select multiple articles to copy, paste or drag them with inline pictures intact. The order follows the history list, with a line break between clips. In a rich draft, open history with **Ctrl+Alt+V**, choose text, images or both, and press **Enter** to insert them together. **Ctrl+Z** undoes the entire insertion. Use smaller batches if the combined draft would exceed the format limit.
+Select multiple articles to copy, paste or drag them with inline pictures intact. The order follows the history list, with a line break between clips. In a rich draft, open history with **Ctrl+Shift+V**, choose text, images or both, and press **Enter** to insert them together. **Ctrl+Z** undoes the entire insertion. Use smaller batches if the combined draft would exceed the format limit.
 
 Press **Enter** with a paste target to send each image about a second apart. Typing, switching apps or copying something else interrupts the sequence. **Ctrl+C** copies the whole group as a rich document. **Ctrl+S** [saves numbered files](grouped-export.png). Dragging out and sharing also include every image.
 

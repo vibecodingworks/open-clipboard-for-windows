@@ -99,6 +99,9 @@ internal sealed class Preferences
         _ => utcNow.ToLocalTime().AddMonths(Retention).ToUniversalTime()
     };
     [DataMember] public string HotKey { get; set; } = HotKeys.Default;
+    // Missing on upgrade. A later explicit choice of the old key must stick.
+    [DataMember] private bool historyShortcutUpdated = true;
+    internal bool UsesLegacyHistoryShortcut => !historyShortcutUpdated && HotKey == "Ctrl + Alt + V";
     [DataMember] public string QuickKey { get; set; } = "";
     [DataMember] public string PauseKey { get; set; } = "";
     [DataMember] public string PointerKey { get; set; } = "";
@@ -151,6 +154,8 @@ internal sealed class Preferences
         if (Retention > 36500 || Retention < 0 && Retention is not (-1 or -2 or -6 or -12)) Retention = 0;
         if (!Enum.IsDefined(typeof(NumberModifier), Numbers)) Numbers = NumberModifier.Alt;
         if (!Enum.IsDefined(typeof(TextModifier), FormatKey)) FormatKey = TextModifier.Shift;
+        if (UsesLegacyHistoryShortcut) HotKey = HotKeys.Default;
+        historyShortcutUpdated = true;
         HotKeys.Normalize(this);
         if (!optionalGroupShortcut)
         {

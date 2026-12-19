@@ -39,7 +39,7 @@ public partial class TextEditorWindow
                 Option(menu, Words.Copy, () => _ = Copy(false), "Ctrl+C");
             }
             Option(menu, Words.Paste, () => _ = Paste(false), "Ctrl+V");
-            if (rich) Option(menu, Words.PastePlain, () => _ = Paste(true), "Ctrl+Shift+V");
+            if (rich) Option(menu, Words.PastePlain, () => _ = Paste(true), "Ctrl+Shift+Insert");
             Option(menu, book == null ? Words.SelectAll : Words.SelectSection, Editor.SelectAll, "Ctrl+A");
             menu.Items.Add(new Separator());
             Option(menu, Words.FindReplace, () => OpenFind(true), "Ctrl+H");

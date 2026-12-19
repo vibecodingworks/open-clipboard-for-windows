@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">Open Clipboard for Windows</h1>
 <p align="center">
-  Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>V</kbd> to find text, pictures and files you copied and paste them at the cursor.
+  Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd> to find text, pictures and files you copied and paste them at the cursor.
 </p>
 <p align="center">
   <a href="https://vibecodingworks.github.io/.github/?latest=open-clipboard-for-windows/windows-x64"><strong>Download MSI</strong></a> &nbsp;·&nbsp; <a href="https://vibecodingworks.github.io/.github/?latest=open-clipboard-for-windows/windows-x64-zip">ZIP archive</a> &nbsp;·&nbsp; <a href="https://github.com/vibecodingworks/open-clipboard-for-windows/releases">Notes &amp; checksums</a>
@@ -17,7 +17,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="Docs/tour-en-still.png">
-    <img src="Docs/tour-en.png" width="760" alt="Open history with Ctrl + Alt + V, search for Lakeside, move down to Lakeside sunset, preview with Space and confirm with Enter">
+    <img src="Docs/tour-en.png" width="760" alt="Open history with Ctrl + Shift + V, search for Lakeside, move down to Lakeside sunset, preview with Space and confirm with Enter">
   </picture>
   <br>
   <sub><a href="Docs/tour-en.png">Watch demo</a> &nbsp;·&nbsp; <a href="Docs/dark.png">Dark mode</a> &nbsp;·&nbsp; <a href="Docs/grid.png">Grid</a> &nbsp;·&nbsp; <a href="Docs/standalone.png">Main window</a> &nbsp;·&nbsp; <a href="Docs/inline-preview.png">Text and images</a></sub>
@@ -27,10 +27,12 @@
 
 1. **Install and launch.** Run the MSI and open **Open Clipboard** from Start. If you prefer the ZIP, extract the entire archive to a new folder and run `OpenClipboard.exe`. The app and installer are unsigned. The release page includes SHA-256 checksums.
 2. **Copy two different sentences.** The app starts recording new copies when it launches. To keep the item that was already on the clipboard, use the system tray menu to save it.
-3. **Put the cursor where you want the first sentence.** Press **Ctrl + Alt + V** and type a few words from it. You can also search by source app or file name and move through results with **↑ / ↓**.
+3. **Put the cursor where you want the first sentence.** Press **Ctrl + Shift + V** and type a few words from it. You can also search by source app or file name and move through results with **↑ / ↓**.
 4. **Check the destination in the footer.** Press **Enter** or double-click to paste. When you open history from Start or the tray, Enter just copies. If the destination changes or permissions block input, check the clipboard before using **Ctrl + V** manually.
 
-**Upgrading from an earlier release?** Save your edits, quit from the tray or Settings, then run the new MSI. The installer keeps your history, groups and preferences in place.
+**Change the shortcut.** Starting with 0.91.0, **Ctrl + Shift + V** replaces the previous default. Upgrades keep other custom shortcuts. In **Settings → General → Shortcuts & quick paste**, record a combination or pick **Win + Shift + V** or **Win + V** from **Common shortcuts**. If Windows already uses it, your previous binding stays active.
+
+**Upgrading from an earlier release?** Save your edits, quit from the tray or Settings, then run the new MSI. The installer keeps your history and groups in place.
 
 ## Use the keyboard
 
@@ -38,7 +40,7 @@
 | --- | --- |
 | Read a long note, check an image or inspect a PDF | **Space** to preview, **Esc** to go back |
 | Pick a numbered clip | Hold **Alt** to show numbers, then press **1–9** or **0** |
-| Copy only or paste plain text | **Ctrl + C** copies. With one item selected in the list, **Ctrl + Shift + V** pastes plain text |
+| Copy only or paste plain text | **Ctrl + C** copies. With one item selected in the list, **Ctrl + Shift + Insert** pastes plain text |
 | Give a screenshot a searchable title | **Ctrl + T** to rename, **Enter** to save |
 | Edit text or mark up an image | **Ctrl + E** to edit, **Ctrl + S** to save |
 | Paste several items together | In the list, use **Shift + ↑ / ↓** or **Ctrl + click**, then press **Enter** |

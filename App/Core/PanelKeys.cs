@@ -61,6 +61,9 @@ internal static class PanelKeys
         if (key == Key.Tab) return mods is ModifierKeys.Control or CtrlShift ? HotKeys.ModifierName(mods) + " + Tab" : "";
         if (key is Key.OemOpenBrackets or Key.OemCloseBrackets)
             return HotKeys.ModifierName(mods) + " + " + (key == Key.OemOpenBrackets ? "[" : "]");
+        // Preserve the panel's editing, navigation and preview commands even
+        // when a combination is available as an explicit global shortcut.
+        if (mods == CtrlShift && key is >= Key.A and <= Key.Z && "ABCDFGHILMNOPRSTVWXYZ".Contains(key.ToString())) return "";
         if (mods is not (ModifierKeys.Control or ModifierKeys.Alt)) return HotKeys.Format(mods, key);
         if (key is >= Key.A and <= Key.Z)
         {
@@ -74,7 +77,7 @@ internal static class PanelKeys
     private static bool Parse(string name, out ModifierKeys mods, out Key key) =>
         HotKeys.Parse(name, Format, out mods, out key);
 
-    private static bool Reserved(Preferences p, ModifierKeys mods, Key key) =>
+    internal static bool Reserved(Preferences p, ModifierKeys mods, Key key) =>
         p.PasteKeys.Reserved(mods, key) ||
         key is >= Key.D1 and <= Key.D3 && mods == (p.Numbers == NumberModifier.Control ? ModifierKeys.Alt : ModifierKeys.Control);
 

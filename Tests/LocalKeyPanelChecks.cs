@@ -21,6 +21,26 @@ internal static partial class Program
             WaitFor(() => PanelKeys.Get(history.Settings, action) == key, "save panel key " + action);
             Pump();
         }
+        var historyButton = keys.Actions.Children.OfType<DockPanel>().SelectMany(line => line.Children.OfType<Button>())
+            .Single(b => AutomationProperties.GetAutomationId(b) == "BindHistory");
+        foreach (var (mods, expected) in new[] { (ModifierKeys.Windows, "Win + V"),
+            (ModifierKeys.Windows | ModifierKeys.Shift, "Win + Shift + V"), (ModifierKeys.Alt, "Alt + V"),
+            (ModifierKeys.Control | ModifierKeys.Shift, "Ctrl + Shift + V") })
+        {
+            Click(historyButton);
+            keys.CaptureKey(mods, Key.V);
+            WaitFor(() => history.Settings.HotKey == expected && !keys.Recording, "record " + expected);
+            Pump();
+            Check(AutomationProperties.GetName(historyButton).EndsWith(expected.Replace(" + ", "+")), "show " + expected);
+        }
+        Click(historyButton);
+        keys.CaptureKey(ModifierKeys.Control, Key.K);
+        WaitFor(() => history.Settings.HotKey == "Ctrl + K", "single Ctrl binding");
+        Pump();
+        Click(historyButton);
+        keys.CaptureKey(ModifierKeys.None, Key.Back);
+        WaitFor(() => history.Settings.HotKey == "Ctrl + Shift + V", "reset history shortcut");
+        Pump();
         Click(keys.PanelTab);
         Pump();
         Check(keys.PanelSection.IsVisible && !keys.GlobalSection.IsVisible && keys.Ctrl.IsVisible, "show local key preferences");

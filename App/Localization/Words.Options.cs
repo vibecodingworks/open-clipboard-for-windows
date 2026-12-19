@@ -32,9 +32,6 @@ public static partial class Words
     public static string ChooseHotkey => IsChinese ? "选择快捷键" : "Choose shortcut";
     public static string ClearKeyPrefix => IsChinese ? "清除「" : "Clear “";
     public static string ClipsUnit => IsChinese ? "条" : "clips";
-    public static string ConflictingKeys => IsChinese
-        ? "数字快选或格式切换优先，已暂停此键。"
-        : "Number selection or formatting takes priority. This shortcut is paused.";
     public static string ControlHelp => IsChinese ? "Ctrl + C 仍按默认格式复制。" : " Ctrl + C still uses the default format.";
     public static string Custom => IsChinese ? "自定义…" : "Custom…";
     public static string CustomCount => IsChinese ? "自定义条数" : "Clip limit";
@@ -173,8 +170,8 @@ public static partial class Words
         ? "记住每个屏幕上手动拖动的位置。首次居中打开。"
         : "Remembers the last position on each screen. Starts in the center.";
     public static string ReservedGlobal => IsChinese
-        ? "该组合受保护或不支持，请试用 Ctrl + Alt + 字母。"
-        : "This combination is reserved or unsupported. Try Ctrl + Alt with a letter.";
+        ? "该按键受保护或不支持。请换个组合，或从「常用呼出键」选择。"
+        : "This key is reserved or unsupported. Try another combination or choose a common shortcut.";
     public static string ReservedPanel => IsChinese
         ? "此组合受保护或不支持，请尝试 Alt 加字母或 F6 等功能键。"
         : "This combination is reserved or unsupported. Try Alt with a letter or a key such as F6.";
@@ -187,8 +184,8 @@ public static partial class Words
     public static string RestoreKeyPrefix => IsChinese ? "恢复「" : "Reset “";
     public static string Selected => IsChinese ? "已选" : "Selected";
     public static string ShortcutInstructions => IsChinese
-        ? "点按键位后录制。用 Ctrl、Alt、Shift 中至少两个键，再加字母、数字、空格或功能键。"
-        : "Click a shortcut to record it. Combine two or more of Ctrl, Alt and Shift with a letter, digit, Space or function key.";
+        ? "点击键位后按下新组合。可用 Ctrl、Alt 或 Win，也可加 Shift。若 Windows 先响应，请从「常用呼出键」选择。"
+        : "Click a shortcut and press the new keys. Use Ctrl, Alt or Win, with or without Shift. If Windows responds first, use Common shortcuts.";
     public static string SnapshotLimitTip => IsChinese
         ? "快照总计最多 64 MiB，空间用完后只保留文件路径"
         : "Snapshots use up to 64 MiB. Once full, only paths are saved.";

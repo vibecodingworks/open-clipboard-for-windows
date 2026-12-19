@@ -112,7 +112,7 @@ public partial class ShortcutPage : UserControl
             Keycap(button, HotKeys.Label(action), key, recording == action);
             reset.IsEnabled = key != "" && (action != GlobalAction.History || key != HotKeys.Default);
             var active = panel.ActiveBinding(action);
-            state.Text = key == active ? "" : HotKeys.Reserved(prefs, key) ? Words.ConflictingKeys
+            state.Text = key == active ? "" : HotKeys.Reserved(prefs, key) ? Words.PausedKey
                 : Words.KeyInUse;
             if (action == GlobalAction.History && key != active)
                 state.Text += active != "" ? Words.ActiveKey + active : Words.OpenFromTray;
@@ -168,7 +168,7 @@ public partial class ShortcutPage : UserControl
             return;
         }
         var value = HotKeys.Format(modifiers, key);
-        if (value == "") Tip.Text = Words.ReservedGlobal;
+        if (value == "") GlobalError(Words.ReservedGlobal);
         else Assign(action, value);
     }
 
@@ -178,12 +178,18 @@ public partial class ShortcutPage : UserControl
         else if (recording is { } action) Assign(action, key);
     }
 
+    private void GlobalError(string text)
+    {
+        Tip.Text = text;
+        Tip.SetResourceReference(ForegroundProperty, "Danger");
+        Tip.BringIntoView();
+    }
+
     private void Assign(GlobalAction action, string value)
     {
         if (HotKeys.Conflict(prefs, action, value) is string message)
         {
-            Tip.Text = message;
-            Tip.SetResourceReference(ForegroundProperty, "Danger");
+            GlobalError(message);
             return;
         }
         Change(p => HotKeys.Set(p, action, value));
@@ -211,7 +217,7 @@ public partial class ShortcutPage : UserControl
         var menu = new ContextMenu { PlacementTarget = Presets, Placement = PlacementMode.Bottom };
         foreach (var label in HotKeys.Options)
         {
-            var item = new MenuItem { Header = label };
+            var item = new MenuItem { Header = label, IsChecked = label == prefs.HotKey };
             item.Click += (_, _) => Assign(GlobalAction.History, label);
             menu.Items.Add(item);
         }

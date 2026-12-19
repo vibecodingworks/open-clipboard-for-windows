@@ -382,7 +382,7 @@ public partial class TextEditorWindow : Window
                 Toggle(key == Key.B ? "bold" : key == Key.I ? "italic" : "under");
             }
         }
-        else if (both && key == Key.V) { if (!e.IsRepeat) _ = Paste(true); }
+        else if (both && key is Key.Insert or Key.V) { if (!e.IsRepeat) _ = Paste(true); }
         else if (ctrl && key == Key.V || shift && key == Key.Insert) { if (!e.IsRepeat) _ = Paste(false); }
         else if (ctrl && key is Key.X or Key.C && !Editor.Selection.IsEmpty) { if (!e.IsRepeat) _ = Copy(key == Key.X); }
         else if (ctrl && key == Key.Z && (Editor.CanUndo || book?.CanUndo == true)) UndoEdit(false);
